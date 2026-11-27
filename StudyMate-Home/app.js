@@ -6,12 +6,15 @@ const forms = new Set(['login','loginError','register','registerError','reset','
 const errorRoute = {login:'loginError',register:'registerError',editProfile:'profileError',create:'createError',apply:'applyError'};
 const navItems = [['Проекты','catalog'],['Профиль','profile'],['Заявки','applications'],['Мои проекты','mine'],['Уведомления','notifications'],['Состояния','states'],['Выход','logout']];
 const catalogRoutes = new Set(['catalog','results','empty','error']);
-const projectRoutes = new Set(['project','owner','mine','team','comments']);
+const teamRoutes = new Set(['team','teamEmpty','teamFull','teamNoAccess']);
+const projectRoutes = new Set(['project','owner','mine','team','teamEmpty','teamFull','teamNoAccess','comments']);
 const applicationRoutes = new Set(['applications','incoming','candidate','candidateFull','candidateZero','candidateNone','candidateError','invites','notifications','read']);
 const confirmations = new Set(['delete','reject','close','remove','logout','accepted','rejected','removed','closed','sent','commentSent']);
 const layouts = {
   catalog:['Поиск по кампусу','Уточни направление, навыки или статус набора.',[['Мои проекты','mine'],['Создать проект','create']]],
   project:['Команда проекта','Проверь роли и свободные места перед откликом.',[['Каталог проектов','catalog'],['Мои заявки','applications']]],
+  team:['Пространство команды','Состав, роли и открытые позиции проекта.',[['К проекту','owner'],['Входящие заявки','incoming']]],
+  teamNoAccess:['Доступ к команде','Управление составом доступно руководителю и принятым участникам.',[['Открыть каталог','catalog']]],
   applications:['Работа с откликами','Здесь можно вернуться к своим заявкам или управлять откликами на свой проект.',[['Мои заявки','applications'],['Мои проекты','mine']]],
   profile:['Твои навыки','Команда увидит профиль при рассмотрении твоей заявки.',[['Редактировать профиль','editProfile'],['Посмотреть проекты','catalog']]],
   editor:['Перед сохранением','Проверь обязательные поля и сроки. Данные останутся в рамках демо.',[['В каталог','catalog']]],
@@ -20,6 +23,7 @@ function layoutFor(id) {
   if(auth.has(id)) return 'auth';
   if(confirmations.has(id)) return 'confirmation';
   if(catalogRoutes.has(id)) return 'catalog';
+  if(teamRoutes.has(id)) return id==='teamNoAccess'?'teamNoAccess':'team';
   if(projectRoutes.has(id)) return 'project';
   if(applicationRoutes.has(id)) return 'applications';
   if(id==='profile') return 'profile';
@@ -108,6 +112,102 @@ function portfolio(parent) {
     panels.push({tab,panel});
   }
 }
+function teamSpace(parent, mode) {
+  const root = element(parent,'section',null,'team-space');
+  if (mode === 'teamNoAccess') {
+    const denied = element(root,'section',null,'team-state-card access-denied');
+    denied.setAttribute('aria-labelledby','team-denied-title');
+    const mark = element(denied,'div','×','team-state-mark');
+    mark.setAttribute('aria-hidden','true');
+    element(denied,'p','ДОСТУП ПО РОЛИ','team-kicker');
+    const deniedTitle = element(denied,'h2','Пространство команды закрыто','team-state-title');
+    deniedTitle.id = 'team-denied-title';
+    element(denied,'p','Состав участников и внутренние роли видны только руководителю проекта и принятым участникам.');
+    link(denied,'Вернуться к проектам','catalog','button primary');
+    return;
+  }
+
+  const summary = element(root,'div',null,'team-summary');
+  const memberCount = mode === 'teamEmpty' ? '1 из 5' : mode === 'teamFull' ? '5 из 5' : '3 из 5';
+  const openCount = mode === 'teamEmpty' ? '4' : mode === 'teamFull' ? '0' : '2';
+  const metrics = [
+    ['Участники',memberCount,'team-metric-violet'],
+    ['Свободные места',openCount,'team-metric-mint'],
+    ['Набор',mode==='teamFull'?'Закрыт':'Открыт','team-metric-lime']
+  ];
+  for (const [label,value,style] of metrics) {
+    const metric = element(summary,'div',null,'team-metric '+style);
+    element(metric,'span',label,'team-metric-label');
+    element(metric,'strong',value,'team-metric-value');
+    if (label === 'Участники') {
+      const progress = element(metric,'span',null,'team-progress');
+      progress.setAttribute('aria-label',mode==='teamEmpty'?'Занято 1 место из 5':mode==='teamFull'?'Занято 5 мест из 5':'Занято 3 места из 5');
+      const fill = element(progress,'span');
+      fill.style.width = mode==='teamEmpty'?'20%':mode==='teamFull'?'100%':'60%';
+    }
+  }
+
+  const columns = element(root,'div',null,'team-columns');
+  const members = element(columns,'section',null,'team-members');
+  const memberHeader = element(members,'div',null,'team-section-head');
+  element(memberHeader,'h2','Команда проекта','team-section-title');
+  element(memberHeader,'span',mode==='teamEmpty'?'1 человек':mode==='teamFull'?'5 человек':'3 человека','team-count');
+  const roster = element(members,'div',null,'team-roster');
+  const people = mode === 'teamEmpty'
+    ? [['МК','Мария Кузнецова','Руководитель проекта','team-avatar-violet']]
+    : mode === 'teamFull'
+      ? [
+          ['МК','Мария Кузнецова','Руководитель проекта','team-avatar-violet'],
+          ['ДП','Денис Петров','Backend-разработчик','team-avatar-teal'],
+          ['АС','Алина Соколова','Frontend-разработчик','team-avatar-orange'],
+          ['ЕК','Егор Крылов','UX/UI-дизайнер','team-avatar-violet'],
+          ['ОВ','Ольга Волкова','QA-инженер','team-avatar-teal']
+        ]
+      : [
+          ['МК','Мария Кузнецова','Руководитель проекта','team-avatar-violet'],
+          ['ДП','Денис Петров','Backend-разработчик','team-avatar-teal'],
+          ['АС','Алина Соколова','Frontend-разработчик','team-avatar-orange']
+        ];  for (const [initials,name,role,color] of people) {
+    const row = element(roster,'article',null,'team-person');
+    element(row,'span',initials,'team-avatar '+color).setAttribute('aria-hidden','true');
+    const info = element(row,'div',null,'team-person-info');
+    element(info,'h3',name);
+    element(info,'p',role);
+    element(row,'span',name==='Мария Кузнецова'?'Руководитель':'Принят','team-person-status');
+  }
+  if (mode === 'teamEmpty') {
+    const empty = element(members,'div',null,'team-empty-state');
+    element(empty,'div','+','team-empty-mark').setAttribute('aria-hidden','true');
+    element(empty,'h3','Пока никто не присоединился');
+    element(empty,'p','Кроме руководителя, в команде пока нет участников. Пригласи первых ребят или дождись заявок.');
+    link(empty,'Пригласить участника','invite','button primary');
+  }
+  const positions = element(columns,'section',null,'team-positions');
+  const positionHeader = element(positions,'div',null,'team-section-head');
+  element(positionHeader,'h2',mode==='teamFull'?'Позиции команды':'Открытые позиции','team-section-title');
+  element(positionHeader,'span',mode==='teamFull'?'Набор закрыт':'2 роли','team-count');
+  const roles = mode === 'teamFull' ? [] : [
+    ['UX/UI-дизайнер','Проработать сценарии и интерфейс студенческой платформы.',['Figma','UX-исследования']],
+    ['QA-инженер','Проверять пользовательские сценарии и качество релизов.',['Тест-дизайн','Внимание к деталям']]
+  ];
+  if (mode === 'teamFull') {
+    const filled = element(positions,'div',null,'team-empty-roles');
+    element(filled,'div','✓','team-filled-mark').setAttribute('aria-hidden','true');
+    element(filled,'h3','Все места заняты');
+    element(filled,'p','В команде уже есть участники на каждой открытой роли.');
+  }
+  for (const [name,description,requirements] of roles) {
+    const card = element(positions,'article',null,'team-role-card');
+    const roleTop = element(card,'div',null,'team-role-top');
+    element(roleTop,'h3',name);
+    element(roleTop,'span',mode==='teamEmpty'?'2 места':'1 место','team-role-seats');
+    element(card,'p',description);
+    element(card,'span','Будет полезно','team-requirement-label');
+    const tags = element(card,'div',null,'team-requirements');
+    requirements.forEach(requirement=>element(tags,'span',requirement,'team-requirement'));
+  }
+  element(root,'p','Участники и руководитель видят общий состав команды.','team-footnote');
+}
 function fieldsFor(parent, key, fields) {
   for (const value of fields) {
     if ((key === 'apply' || key === 'applyError') && value.includes('место')) {
@@ -145,7 +245,7 @@ function render(focusTitle=false) {
   if (['catalog','applications','notifications','mine','invites','create','profile'].includes(id)) pixelHeading(heading);
   const layout=layoutFor(id);
   document.body.dataset.layout=layout;
-  const sectionNames={auth:'Аккаунт',catalog:'Кампус / Каталог',project:'Проекты / Команда',applications:'Активность',profile:'Личный кабинет',editor:'Редактирование',states:'Компоненты',confirmation:'Подтверждение'};
+  const sectionNames={auth:'Аккаунт',catalog:'Кампус / Каталог',project:'Проекты / Команда',team:'Проекты / Команда',teamNoAccess:'Проекты / Команда',applications:'Активность',profile:'Личный кабинет',editor:'Редактирование',states:'Компоненты',confirmation:'Подтверждение'};
   byId('section').textContent=sectionNames[layout];
   const context=layouts[layout];
   byId('context-title').textContent=context?.[0]||'';
@@ -158,7 +258,7 @@ function render(focusTitle=false) {
   nav.replaceChildren(); content.replaceChildren(); list.replaceChildren();
   for(const [label,target] of auth.has(id)?[['Проекты','catalog'],['Регистрация','register'],['Состояния','states']]:navItems){
     const item=link(nav,label,target,'navlink');
-    if(target===id)item.setAttribute('aria-current','page');
+    if(target===id || (teamRoutes.has(id) && target==='team'))item.setAttribute('aria-current','page');
   }
   document.querySelector('.entry').hidden=!auth.has(id);
   const body=element(content,'div',null,'fields');
@@ -167,7 +267,8 @@ function render(focusTitle=false) {
     element(group,'h2',heading);
     for(const label of labels)element(group,'span',label,'badge '+(/ошиб|отклон|некоррект|короткий|занят|отменён/i.test(label)?'danger':/принят|открыт|сохранено|совпали/i.test(label)?'success':/рассмотрении|загрузка|ожидает/i.test(label)?'pending':''));
   }
-  if(id==='profile') portfolio(body);
+  if(teamRoutes.has(id)) teamSpace(body,id);
+  else if(id==='profile') portfolio(body);
   else if(fields)fieldsFor(body,id,fields.split('|'));
   const buttons=element(content,'div',null,'actions');
   const parsed=actions?actions.split('|').map(item=>item.split(':')):[];
