@@ -1,0 +1,77 @@
+{% extends "workflow.html" %}
+{% block title %}{{ project.title }} — Рабочее пространство{% endblock %}
+{% block workflow_content %}
+<section class="pg-hero pg-hero-detail" aria-labelledby="project-title">
+    <div class="pg-hero-copy">
+        <h1 id="project-title">{{ project.title }}</h1>
+        <p>{{ project.category.name }} · {{ project.get_status_display }}</p>
+    </div>
+</section>
+
+<section class="pg-card pg-pad" aria-labelledby="about-title">
+    <h2 class="pg-card-title" id="about-title">О проекте</h2>
+    {% if project.description %}
+        <div class="pg-prose">{{ project.description|linebreaks }}</div>
+    {% else %}
+        <p class="pg-muted">Описание пока не добавлено.</p>
+    {% endif %}
+</section>
+
+<section class="pg-card pg-pad pg-team" aria-labelledby="team-title">
+    <h2 class="pg-card-title" id="team-title">Команда · {{ team_label }}</h2>
+    <ul class="pg-member-pills">
+        <li class="pg-member-pill">
+            <a href="{% url 'profiles:detail' project.author_id %}">{{ project.author.get_full_name }}</a>
+            · Руководитель
+        </li>
+        {% for member in members %}
+            <li class="pg-member-pill">
+                <a href="{% url 'profiles:detail' member.user_id %}">{{ member.user.get_full_name }}</a>
+                · {{ member.role.name }}
+            </li>
+        {% endfor %}
+    </ul>
+    {% if not members %}<p class="pg-muted">Принятых участников пока нет.</p>{% endif %}
+</section>
+
+<section class="pg-card pg-pad" aria-labelledby="open-roles-title">
+    <h2 class="pg-card-title" id="open-roles-title">Кого ищем</h2>
+    <p>Свободных мест: {{ free_places_total }}</p>
+    {% for role in open_roles %}
+        <div class="pg-role-row">
+            <div>
+                <h3 class="pg-card-subtitle">{{ role.name }}</h3>
+                <p>Свободных мест: {{ role.free_places }}</p>
+                {% if role.description %}
+                    <div class="pg-prose">{{ role.description|linebreaks }}</div>
+                {% else %}
+                    <p class="pg-muted">Описание задач пока не добавлено.</p>
+                {% endif %}
+                {% if role.required_skills.all %}
+                    <p>Обязательные навыки</p>
+                    <ul class="pg-role-skills">
+                        {% for skill in role.required_skills.all %}<li>{{ skill.name }}</li>{% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="pg-muted">Требования к навыкам пока не указаны.</p>
+                {% endif %}
+            </div>
+        </div>
+    {% empty %}
+        <p class="pg-muted">Сейчас открытых позиций нет.</p>
+    {% endfor %}
+</section>
+
+<div class="pg-bottom">
+    <a class="pg-back-link" href="{% url 'projects:mine' %}">← Мои проекты</a>
+    <a class="pg-outline-btn" href="{% url 'projects:detail' project.id %}">Карточка проекта</a>
+    {% if is_owner %}
+        <a class="pg-outline-btn" href="{% url 'applications:incoming' project.id %}">Входящие заявки</a>
+    {% else %}
+        <form method="post" action="{% url 'applications:leave' project.id %}">
+            {% csrf_token %}
+            <button class="pg-withdraw-btn" type="submit">Покинуть проект</button>
+        </form>
+    {% endif %}
+</div>
+{% endblock %}

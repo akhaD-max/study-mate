@@ -5,6 +5,7 @@ from django.db.models import Count, Prefetch, Q
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.http import urlencode
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
 from django.views.decorators.vary import vary_on_headers
 
@@ -22,6 +23,7 @@ from .models import Category, Project, ProjectMember
 from .selectors import (
     catalog_projects,
     get_project,
+    get_team_project,
     list_catalog_role_names,
     list_roles,
 )
@@ -45,8 +47,8 @@ def detail_context(user, project_id, form=None):
     reason = application_block_reason(project, user.pk)
     if not reason and not any(r.is_available for r in roles):
         reason = "Нет доступных ролей."
-    members = list(project.memberships.select_related("user", "role"))
-    team_count = len(members) + 1
+    members = project.memberships.exclude(user_id=project.author_id)
+    team_count = members.count() + 1
     available_roles = [role for role in roles if role.is_available]
     for role in roles:
         role.free_places_label = (
@@ -64,16 +66,14 @@ def detail_context(user, project_id, form=None):
         "project": project, "roles": roles,
         "form": form if form is not None else default_form,
         "can_apply": not reason, "application_block_reason": reason,
-        "members": members,
         "team_count": team_count,
         "team_label": f"Команда · {team_count} "
         + plural_ru(team_count, "участник", "участника", "участников"),
         "free_places_total": sum(role.free_places for role in roles),
         "open_roles_count": len(available_roles),
         "recruitment_open": project.status == Project.Status.OPEN and bool(available_roles),
-        "looking_for": ", ".join(role.name for role in available_roles),
         "is_owner": project.author_id == user.pk,
-        "is_member": any(member.user_id == user.pk for member in members),
+        "is_member": members.filter(user_id=user.pk).exists(),
     }
 
 
@@ -313,3 +313,28 @@ def mine(request):
 @require_GET
 def detail(request, project_id):
     return render(request, "projects/detail.html", detail_context(request.user, project_id))
+
+
+@never_cache
+@login_required
+@require_GET
+def team(request, project_id):
+    project = get_team_project(project_id=project_id, user=request.user)
+    members = list(
+        project.memberships.exclude(user_id=project.author_id)
+        .select_related("user", "role").order_by("user__full_name", "pk")
+    )
+    open_roles = [
+        role for role in list_roles(project.pk).prefetch_related("required_skills")
+        if role.is_available
+    ]
+    team_count = len(members) + 1
+    return render(request, "projects/team.html", {
+        "project": project,
+        "members": members,
+        "open_roles": open_roles,
+        "team_label": f"{team_count} "
+        + plural_ru(team_count, "участник", "участника", "участников"),
+        "free_places_total": sum(role.free_places for role in open_roles),
+        "is_owner": project.author_id == request.user.pk,
+    })

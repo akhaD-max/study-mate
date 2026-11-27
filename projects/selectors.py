@@ -17,6 +17,13 @@ def get_project(project_id):
     return get_object_or_404(Project.objects.select_related("author", "category"), pk=project_id)
 
 
+def get_team_project(*, project_id, user):
+    projects = Project.objects.filter(
+        Q(author=user) | Q(memberships__user=user),
+    ).select_related("author", "category").distinct()
+    return get_object_or_404(projects, pk=project_id)
+
+
 def list_roles(project_id):
     return ProjectRole.objects.filter(project_id=project_id).select_related("project").with_occupancy()
 
