@@ -12,6 +12,7 @@ from applications.forms import ApplicationForm
 from applications.models import Application
 from applications.services import application_block_reason
 
+from .erp.services import resolve_project_description
 from .forms import (
     CatalogFilterForm,
     ProjectCreateForm,
@@ -41,6 +42,9 @@ def plural_ru(number, one, few, many):
 
 def detail_context(user, project_id, form=None):
     project = get_project(project_id)
+    # Описание проекта может приходить из ERP (если интеграция включена);
+    # роли, заявки и занятость мест остаются локальными данными.
+    project_description, description_source = resolve_project_description(project)
     roles = list(list_roles(project_id).prefetch_related("required_skills"))
     reason = application_block_reason(project, user.pk)
     if not reason and not any(r.is_available for r in roles):
@@ -62,6 +66,8 @@ def detail_context(user, project_id, form=None):
         )
     return {
         "project": project, "roles": roles,
+        "project_description": project_description,
+        "description_source": description_source,
         "form": form if form is not None else default_form,
         "can_apply": not reason, "application_block_reason": reason,
         "members": members,

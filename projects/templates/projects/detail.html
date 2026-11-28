@@ -4,7 +4,7 @@
 <section class="pg-hero pg-hero-detail" aria-labelledby="project-title">
     <div class="pg-hero-copy">
         <h1 id="project-title">{{ project.title }}</h1>
-        <p>{{ project.description|truncatechars:150|default:project.category.name }}</p>
+        <p>{{ project_description|truncatechars:150|default:project.category.name }}</p>
     </div>
 </section>
 
@@ -27,8 +27,11 @@
                 </svg>
             </div>
             <h2 class="pg-card-title" id="about-title">О проекте</h2>
-            {% if project.description %}
-                <div class="pg-prose">{{ project.description|linebreaks }}</div>
+            {% if description_source == "erp" %}
+                <p class="pg-muted pg-erp-source">Описание получено из ERP</p>
+            {% endif %}
+            {% if project_description %}
+                <div class="pg-prose">{{ project_description|linebreaks }}</div>
             {% else %}
                 <p class="pg-muted">Автор пока не добавил описание проекта.</p>
             {% endif %}
