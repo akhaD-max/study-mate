@@ -51,8 +51,33 @@ def detail_context(user, project_id, form=None):
     reason = application_block_reason(project, user.pk)
     if not reason and not any(r.is_available for r in roles):
         reason = "Нет доступных ролей."
-    members = project.memberships.exclude(user_id=project.author_id)
-    team_count = members.count() + 1
+    members = list(
+        project.memberships.exclude(user_id=project.author_id)
+        .select_related("user", "role")
+        .order_by("joined_at", "pk")
+    )
+    team_count = len(members) + 1
+    # Имена и роли передаём только для показа внутри карточки владельцем/участником:
+    # контракт запрещает раскрывать состав посторонним (см. contracts.md, 901).
+    team_roster = []
+    if project.author_id == user.pk or any(member.user_id == user.pk for member in members):
+        def roster_entry(user_id, full_name, role_label):
+            parts = [part for part in (full_name or "").split() if part]
+            initials = "".join(part[0] for part in parts[:2]).upper() or "—"
+            return {
+                "user_id": user_id,
+                "full_name": full_name or "Участник",
+                "role_label": role_label,
+                "initials": initials,
+            }
+
+        team_roster = [
+            roster_entry(project.author_id, project.author.get_full_name(), "Автор проекта"),
+            *(
+                roster_entry(member.user_id, member.user.get_full_name(), member.role.name)
+                for member in members
+            ),
+        ]
     available_roles = [role for role in roles if role.is_available]
     for role in roles:
         role.free_places_label = (
@@ -75,11 +100,12 @@ def detail_context(user, project_id, form=None):
         "team_count": team_count,
         "team_label": f"Команда · {team_count} "
         + plural_ru(team_count, "участник", "участника", "участников"),
+        "team_roster": team_roster,
         "free_places_total": sum(role.free_places for role in roles),
         "open_roles_count": len(available_roles),
         "recruitment_open": project.status == Project.Status.OPEN and bool(available_roles),
         "is_owner": project.author_id == user.pk,
-        "is_member": members.filter(user_id=user.pk).exists(),
+        "is_member": any(member.user_id == user.pk for member in members),
     }
 
 

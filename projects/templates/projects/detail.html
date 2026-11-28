@@ -18,9 +18,38 @@
     <span class="pg-tag">{{ team_label }}</span>
 </div>
 
+{% if is_owner or is_member %}
+<div class="pg-tabs" role="tablist" aria-label="Разделы проекта">
+    <button
+        type="button"
+        class="pg-tab"
+        role="tab"
+        id="pg-tab-info"
+        aria-selected="true"
+        aria-controls="pg-panel-info"
+        tabindex="0"
+    >Информация о проекте</button>
+    <button
+        type="button"
+        class="pg-tab"
+        role="tab"
+        id="pg-tab-team"
+        aria-selected="false"
+        aria-controls="pg-panel-team"
+        tabindex="-1"
+    >Команда <span class="pg-tab-count">{{ team_count }}</span></button>
+</div>
+{% endif %}
+
 <div class="pg-detail-grid">
     <div class="pg-detail-main">
-        <section class="pg-card pg-pad" aria-labelledby="about-title">
+        <section
+            class="pg-card pg-pad pg-tab-panel"
+            id="pg-panel-info"
+            role="tabpanel"
+            aria-labelledby="pg-tab-info"
+            tabindex="0"
+        >
             <div class="pg-card-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
@@ -49,9 +78,9 @@
                             <p class="pg-role-requirements-title">Требования к роли</p>
                             {% if role.description %}<p class="pg-role-description">{{ role.description }}</p>{% endif %}
                             {% if role.required_skills.all %}
-                            <ul class="pg-role-skills">
-                                {% for skill in role.required_skills.all %}<li>{{ skill.name }}</li>{% endfor %}
-                            </ul>
+                                <ul class="pg-role-skills">
+                                    {% for skill in role.required_skills.all %}<li>{{ skill.name }}</li>{% endfor %}
+                                </ul>
                             {% endif %}
                         </div>
                     </details>
@@ -86,7 +115,30 @@
         </section>
 
         {% if is_owner or is_member %}
-        <section class="pg-card pg-pad">
+        <section
+            class="pg-card pg-pad pg-tab-panel pg-tab-panel-team"
+            id="pg-panel-team"
+            role="tabpanel"
+            aria-labelledby="pg-tab-team"
+            tabindex="0"
+            hidden
+        >
+            <h2 class="pg-card-title pg-card-title-flush">Наша команда</h2>
+            <div class="pg-member-list">
+                {% for person in team_roster %}
+                <article class="pg-member-row">
+                    <span class="pg-avatar" aria-hidden="true">{{ person.initials }}</span>
+                    <div class="pg-member-meta">
+                        <a class="pg-member-name" href="{% url 'profiles:detail' person.user_id %}">{{ person.full_name }}</a>
+                        <span class="pg-member-role">{{ person.role_label }}</span>
+                    </div>
+                    <a class="pg-outline-btn" href="{% url 'profiles:detail' person.user_id %}">Профиль</a>
+                </article>
+                {% empty %}
+                <p class="pg-muted">Принятых участников пока нет.</p>
+                {% endfor %}
+            </div>
+            <p class="pg-footnote">Состав команды доступен только руководителю и участникам проекта.</p>
             <a class="pg-outline-btn" href="{% url 'projects:team' project.id %}">Рабочее пространство</a>
             {% if is_member %}
             <form method="post" action="{% url 'applications:leave' project.id %}">

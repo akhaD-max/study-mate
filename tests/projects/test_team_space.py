@@ -69,6 +69,44 @@ class TeamSpaceTests(TestCase):
             self.assertEqual(response.context["free_places_total"], 1)
             self.assertIn("no-store", response.headers["Cache-Control"])
 
+    def test_detail_team_tab_only_for_members(self):
+        # Гость: вкладки и состава нет.
+        self.client.force_login(self.other)
+        response = self.client.get(self.detail)
+        self.assertNotContains(response, 'role="tablist"')
+        self.assertNotContains(response, "pg-tab-team")
+        self.assertNotContains(response, self.member.full_name)
+        self.assertNotContains(response, self.owner.full_name)
+
+        # Кандидат с pending-заявкой: вкладка и имена не показываются.
+        self.client.force_login(self.candidate)
+        response = self.client.get(self.detail)
+        self.assertNotContains(response, 'role="tablist"')
+        self.assertNotContains(response, "pg-tab-team")
+        self.assertNotContains(response, self.member.full_name)
+
+        # Владелец: вкладка «Команда», состав, ссылки на профили.
+        self.client.force_login(self.owner)
+        response = self.client.get(self.detail)
+        self.assertContains(response, 'role="tablist"')
+        self.assertContains(response, "Информация о проекте")
+        self.assertContains(response, "Команда")
+        self.assertContains(response, 'id="pg-tab-team"')
+        self.assertContains(response, self.member.full_name)
+        self.assertContains(response, "Автор проекта")
+        profile_url = reverse("profiles:detail", args=[self.member.pk])
+        self.assertContains(response, profile_url)
+        self.assertEqual(response.context["team_roster"][0]["role_label"], "Автор проекта")
+        self.assertEqual(response.context["team_roster"][1]["full_name"], self.member.full_name)
+
+        # Принятый участник: та же вкладка и состав.
+        self.client.force_login(self.member)
+        response = self.client.get(self.detail)
+        self.assertContains(response, 'id="pg-tab-team"')
+        self.assertContains(response, self.owner.full_name)
+        self.assertContains(response, self.member.full_name)
+        self.assertContains(response, self.full_role.name)
+
     def test_acceptance_and_leaving_change_access_and_vacancies(self):
         self.client.force_login(self.owner)
         accept = reverse("applications:accept", args=[self.application.pk])
