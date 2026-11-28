@@ -389,20 +389,24 @@
     outline: 2px solid #2055f5;
     outline-offset: 2px;
 }
+/* Размер как у .pg-outline-btn («Рабочее пространство»), но красная заливка. */
 .pg-leave-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 42px;
+    gap: 6px;
+    min-height: 0;
     margin-top: 16px;
-    padding: 10px 20px;
+    padding: 8px 16px;
     border: 1px solid #b44136;
-    border-radius: 12px;
+    border-radius: 10px;
     background: #b44136;
     color: #ffffff;
     font-family: inherit;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
     cursor: pointer;
     transition: background .15s ease, border-color .15s ease, box-shadow .15s ease;
 }

@@ -139,11 +139,15 @@
                 {% endfor %}
             </div>
             <p class="pg-footnote">Состав команды доступен только руководителю и участникам проекта.</p>
-            {% if is_member %}
             <a class="pg-outline-btn" href="{% url 'projects:team' project.id %}">Рабочее пространство</a>
+            {% if is_member %}
             <form method="post" action="{% url 'applications:leave' project.id %}">
                 {% csrf_token %}
-                <button class="pg-leave-btn" type="submit">Покинуть проект</button>
+                <button
+                    class="pg-leave-btn"
+                    type="submit"
+                    data-confirm="Покинуть проект? После выхода вы потеряете доступ к команде."
+                >Покинуть проект</button>
             </form>
             {% endif %}
         </section>

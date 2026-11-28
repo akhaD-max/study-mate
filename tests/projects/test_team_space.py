@@ -79,6 +79,9 @@ class TeamSpaceTests(TestCase):
         self.assertContains(response, "Чат")
         self.assertContains(response, "Задачи")
         self.assertContains(response, "pg-btn-gray")
+        # Статистика мест/ролей убрана с рабочего пространства.
+        self.assertNotContains(response, "Свободных мест")
+        self.assertNotContains(response, "Ролей в наборе")
         # Снизу больше нет «Мои проекты» и «Входящие заявки».
         self.assertNotContains(response, "Мои проекты")
         self.assertNotContains(response, "Входящие заявки")
@@ -146,10 +149,11 @@ class TeamSpaceTests(TestCase):
         self.assertContains(response, "Покинуть проект")
         self.assertNotContains(response, 'class="pg-withdraw-btn"')
 
-        # Руководитель: кнопки выхода и ссылки на пространство с вкладки нет.
+        # Руководитель: ссылка на пространство есть, кнопки выхода — нет.
         self.client.force_login(self.owner)
         response = self.client.get(self.detail)
-        self.assertNotContains(response, "Рабочее пространство")
+        self.assertContains(response, "Рабочее пространство")
+        self.assertContains(response, self.team, count=1)
         self.assertNotContains(response, "Покинуть проект")
         self.assertNotContains(response, "pg-leave-btn")
 

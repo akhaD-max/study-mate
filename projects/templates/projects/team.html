@@ -35,17 +35,6 @@
             {% else %}
                 <p class="pg-muted">Автор пока не добавил описание проекта.</p>
             {% endif %}
-
-            <div class="pg-stats">
-                <div>
-                    <p class="pg-stat-label">Свободных мест</p>
-                    <p class="pg-stat-value">{{ free_places_total }}</p>
-                </div>
-                <div>
-                    <p class="pg-stat-label">Ролей в наборе</p>
-                    <p class="pg-stat-value">{{ open_roles|length }}</p>
-                </div>
-            </div>
             <p class="pg-footnote">{% if recruitment_open %}Заявки принимаются, пока открыт набор.{% else %}Набор завершён. Новые заявки не принимаются.{% endif %}</p>
         </section>
 
@@ -73,7 +62,11 @@
             {% if is_member %}
             <form method="post" action="{% url 'applications:leave' project.id %}">
                 {% csrf_token %}
-                <button class="pg-leave-btn" type="submit">Покинуть проект</button>
+                <button
+                    class="pg-leave-btn"
+                    type="submit"
+                    data-confirm="Покинуть проект? После выхода вы потеряете доступ к команде."
+                >Покинуть проект</button>
             </form>
             {% endif %}
         </section>
