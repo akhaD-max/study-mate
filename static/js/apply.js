@@ -1,5 +1,17 @@
 // StudyMate · мелкие улучшения формы отклика и строк списков.
-// Делегирование событий, чтобы работать и после HTMX-обновлений.
+// Делегирование событий, чтобы работало и после HTMX-обновлений.
+
+// Подтверждение перед submit, если у отправляющей кнопки есть data-confirm.
+document.addEventListener("submit", (event) => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement)) return;
+    const trigger = event.submitter || form.querySelector("[data-confirm]");
+    const message = trigger && trigger.getAttribute("data-confirm");
+    if (message && !window.confirm(message)) {
+        event.preventDefault();
+    }
+}, true);
+
 document.addEventListener("input", (event) => {
     const textarea = event.target.closest("[data-counter-for]");
     if (!textarea) return;

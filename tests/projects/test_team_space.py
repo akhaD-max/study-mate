@@ -58,16 +58,104 @@ class TeamSpaceTests(TestCase):
             self.assertContains(response, self.project.description)
             for teammate in (self.owner, self.member):
                 profile_url = reverse("profiles:detail", args=[teammate.pk])
+                # Состав продублирован: имя и ссылка на профиль встречаются дважды.
                 self.assertContains(
                     response, f'<a href="{profile_url}">{teammate.full_name}</a>',
-                    count=1, html=True,
+                    count=2, html=True,
                 )
-            self.assertContains(response, self.open_role.description)
+            # Раздел «Кого ждём» убран с рабочего пространства — описания ролей нет.
+            self.assertNotContains(response, self.open_role.description)
+            self.assertNotContains(response, "Кого ждём в команду")
             self.assertNotContains(response, self.candidate.full_name)
             self.assertNotContains(response, "Закрытая позиция")
             self.assertEqual(response.context["open_roles"], [self.open_role])
             self.assertEqual(response.context["free_places_total"], 1)
             self.assertIn("no-store", response.headers["Cache-Control"])
+
+    def test_workspace_layout_and_actions(self):
+        self.client.force_login(self.owner)
+        response = self.client.get(self.team)
+        self.assertContains(response, "Карточка проекта")
+        self.assertContains(response, "Чат")
+        self.assertContains(response, "Задачи")
+        self.assertContains(response, "pg-btn-gray")
+        # Статистика мест/ролей убрана с рабочего пространства.
+        self.assertNotContains(response, "Свободных мест")
+        self.assertNotContains(response, "Ролей в наборе")
+        # Снизу больше нет «Мои проекты» и «Входящие заявки».
+        self.assertNotContains(response, "Мои проекты")
+        self.assertNotContains(response, "Входящие заявки")
+        self.assertContains(response, reverse("projects:detail", args=[self.project.pk]))
+
+        # Участник: настоящая красная кнопка выхода (POST-форма, не ссылка).
+        self.client.force_login(self.member)
+        response = self.client.get(self.team)
+        leave_url = reverse("applications:leave", args=[self.project.pk])
+        self.assertContains(
+            response,
+            f'<form method="post" action="{leave_url}">',
+            html=True,
+        )
+        self.assertContains(response, 'class="pg-leave-btn"', count=1)
+        self.assertContains(response, "Покинуть проект")
+        self.assertNotContains(response, 'class="pg-withdraw-btn"')
+
+        # Руководитель не выходит из проекта — кнопки нет.
+        self.client.force_login(self.owner)
+        response = self.client.get(self.team)
+        self.assertNotContains(response, "Покинуть проект")
+        self.assertNotContains(response, "pg-leave-btn")
+
+    def test_detail_team_tab_only_for_members(self):
+        # Гость: вкладки и состава нет.
+        self.client.force_login(self.other)
+        response = self.client.get(self.detail)
+        self.assertNotContains(response, 'role="tablist"')
+        self.assertNotContains(response, "pg-tab-team")
+        self.assertNotContains(response, self.member.full_name)
+        self.assertNotContains(response, self.owner.full_name)
+
+        # Кандидат с pending-заявкой: вкладка и имена не показываются.
+        self.client.force_login(self.candidate)
+        response = self.client.get(self.detail)
+        self.assertNotContains(response, 'role="tablist"')
+        self.assertNotContains(response, "pg-tab-team")
+        self.assertNotContains(response, self.member.full_name)
+
+        # Владелец: вкладка «Команда», состав, ссылки на профили.
+        self.client.force_login(self.owner)
+        response = self.client.get(self.detail)
+        self.assertContains(response, 'role="tablist"')
+        self.assertContains(response, "Информация о проекте")
+        self.assertContains(response, "Команда")
+        self.assertContains(response, 'id="pg-tab-team"')
+        self.assertContains(response, self.member.full_name)
+        self.assertContains(response, "Автор проекта")
+        profile_url = reverse("profiles:detail", args=[self.member.pk])
+        self.assertContains(response, profile_url)
+        self.assertEqual(response.context["team_roster"][0]["role_label"], "Автор проекта")
+        self.assertEqual(response.context["team_roster"][1]["full_name"], self.member.full_name)
+
+        # Принятый участник: та же вкладка, состав, рабочее пространство и красная кнопка выхода.
+        self.client.force_login(self.member)
+        response = self.client.get(self.detail)
+        self.assertContains(response, 'id="pg-tab-team"')
+        self.assertContains(response, self.owner.full_name)
+        self.assertContains(response, self.member.full_name)
+        self.assertContains(response, self.full_role.name)
+        self.assertContains(response, "Рабочее пространство")
+        self.assertContains(response, self.team, count=1)
+        self.assertContains(response, 'class="pg-leave-btn"', count=1)
+        self.assertContains(response, "Покинуть проект")
+        self.assertNotContains(response, 'class="pg-withdraw-btn"')
+
+        # Руководитель: ссылка на пространство есть, кнопки выхода — нет.
+        self.client.force_login(self.owner)
+        response = self.client.get(self.detail)
+        self.assertContains(response, "Рабочее пространство")
+        self.assertContains(response, self.team, count=1)
+        self.assertNotContains(response, "Покинуть проект")
+        self.assertNotContains(response, "pg-leave-btn")
 
     def test_acceptance_and_leaving_change_access_and_vacancies(self):
         self.client.force_login(self.owner)
@@ -77,7 +165,8 @@ class TeamSpaceTests(TestCase):
         self.client.force_login(self.candidate)
         response = self.client.get(self.team)
         self.assertContains(response, self.candidate.full_name)
-        self.assertContains(response, "Сейчас открытых позиций нет")
+        # Роли больше не показываются в рабочем пространстве.
+        self.assertNotContains(response, "Кого ждём в команду")
         self.assertEqual(response.context["free_places_total"], 0)
 
         leave = reverse("applications:leave", args=[self.project.pk])
@@ -92,4 +181,5 @@ class TeamSpaceTests(TestCase):
 
         self.project.status = Project.Status.IN_PROGRESS
         self.project.save(update_fields=["status"])
-        self.assertContains(self.client.get(self.team), "Сейчас открытых позиций нет")
+        # Статус в наборе меняется, но секция ролей на странице больше нет.
+        self.assertNotContains(self.client.get(self.team), "Кого ждём в команду")
