@@ -360,13 +360,15 @@ def team(request, project_id):
         role for role in list_roles(project.pk).prefetch_related("required_skills")
         if role.is_available
     ]
+    # Тот же контекст, что и на карточке проекта: hero, описание, теги и состав.
+    context = detail_context(request.user, project_id)
     team_count = len(members) + 1
-    return render(request, "projects/team.html", {
-        "project": project,
+    context.update({
         "members": members,
         "open_roles": open_roles,
+        # Подпись «Команда · N участников» — как раньше на странице пространства.
         "team_label": f"{team_count} "
         + plural_ru(team_count, "участник", "участника", "участников"),
         "free_places_total": sum(role.free_places for role in open_roles),
-        "is_owner": project.author_id == request.user.pk,
     })
+    return render(request, "projects/team.html", context)

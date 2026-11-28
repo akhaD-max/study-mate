@@ -58,9 +58,10 @@ class TeamSpaceTests(TestCase):
             self.assertContains(response, self.project.description)
             for teammate in (self.owner, self.member):
                 profile_url = reverse("profiles:detail", args=[teammate.pk])
+                # Состав продублирован: имя и ссылка на профиль встречаются дважды.
                 self.assertContains(
                     response, f'<a href="{profile_url}">{teammate.full_name}</a>',
-                    count=1, html=True,
+                    count=2, html=True,
                 )
             self.assertContains(response, self.open_role.description)
             self.assertNotContains(response, self.candidate.full_name)
@@ -68,6 +69,37 @@ class TeamSpaceTests(TestCase):
             self.assertEqual(response.context["open_roles"], [self.open_role])
             self.assertEqual(response.context["free_places_total"], 1)
             self.assertIn("no-store", response.headers["Cache-Control"])
+
+    def test_workspace_layout_and_actions(self):
+        self.client.force_login(self.owner)
+        response = self.client.get(self.team)
+        self.assertContains(response, "Карточка проекта")
+        self.assertContains(response, "Чат")
+        self.assertContains(response, "Задачи")
+        self.assertContains(response, "pg-btn-gray")
+        # Снизу больше нет «Мои проекты» и «Входящие заявки».
+        self.assertNotContains(response, "Мои проекты")
+        self.assertNotContains(response, "Входящие заявки")
+        self.assertContains(response, reverse("projects:detail", args=[self.project.pk]))
+
+        # Участник: настоящая красная кнопка выхода (POST-форма, не ссылка).
+        self.client.force_login(self.member)
+        response = self.client.get(self.team)
+        leave_url = reverse("applications:leave", args=[self.project.pk])
+        self.assertContains(
+            response,
+            f'<form method="post" action="{leave_url}">',
+            html=True,
+        )
+        self.assertContains(response, 'class="pg-leave-btn"', count=1)
+        self.assertContains(response, "Покинуть проект")
+        self.assertNotContains(response, 'class="pg-withdraw-btn"')
+
+        # Руководитель не выходит из проекта — кнопки нет.
+        self.client.force_login(self.owner)
+        response = self.client.get(self.team)
+        self.assertNotContains(response, "Покинуть проект")
+        self.assertNotContains(response, "pg-leave-btn")
 
     def test_detail_team_tab_only_for_members(self):
         # Гость: вкладки и состава нет.
