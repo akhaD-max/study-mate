@@ -36,27 +36,6 @@
                 <p class="pg-muted">Автор пока не добавил описание проекта.</p>
             {% endif %}
 
-            <hr class="pg-divider">
-
-            <h3 class="pg-card-subtitle">Кого ждём в команду</h3>
-            {% for role in roles %}
-            <div class="pg-role-row">
-                <div>
-                    <strong>{{ role.name }}</strong>
-                    <p class="pg-row-date">Занято {{ role.occupied_places }}/{{ role.capacity }} · Свободно: {{ role.free_places }}</p>
-                </div>
-                {% if role.is_available %}
-                    <span class="pg-badge pg-badge-open">Набор открыт</span>
-                {% else %}
-                    <span class="pg-badge pg-badge-done">Набор закрыт</span>
-                {% endif %}
-            </div>
-            {% empty %}
-            <p class="pg-muted">Сейчас открытых позиций нет.</p>
-            {% endfor %}
-
-            <hr class="pg-divider">
-
             <div class="pg-stats">
                 <div>
                     <p class="pg-stat-label">Свободных мест</p>
