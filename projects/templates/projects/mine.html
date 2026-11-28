@@ -29,7 +29,7 @@
         {% for project in projects %}
         <article class="pg-row">
             <div class="pg-row-info">
-                <h2><a href="{% url 'projects:detail' project.id %}">{{ project.title }}</a></h2>
+                <h2><a href="{% url 'projects:team' project.id %}">{{ project.title }}</a></h2>
                 <div class="pg-row-role">
                     {% if project.author_id == user.pk %}Автор проекта{% elif project.my_membership %}Участник · {{ project.my_membership.0.role.name }}{% else %}Участник команды{% endif %}
                 </div>
@@ -58,8 +58,8 @@
                 {% endif %}
             </div>
             <div class="pg-row-action">
-                <a class="pg-arrow-link" href="{% url 'projects:detail' project.id %}">
-                    К проекту
+                <a class="pg-arrow-link" href="{% url 'projects:team' project.id %}">
+                    Рабочее пространство
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" aria-hidden="true">
                         <path d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
                     </svg>

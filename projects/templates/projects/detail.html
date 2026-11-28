@@ -82,18 +82,9 @@
             <p class="pg-footnote">{% if recruitment_open %}Заявки принимаются, пока открыт набор.{% else %}Набор завершён. Новые заявки не принимаются.{% endif %}</p>
         </section>
 
-        <section class="pg-card pg-pad pg-team" aria-labelledby="team-title">
-            <h2 class="pg-card-title" id="team-title">{{ team_label }}</h2>
-            <div class="pg-member-pills">
-                <span class="pg-member-pill"><a href="{% url 'profiles:detail' project.author_id %}">{{ project.author.get_full_name }}</a> · Автор проекта</span>
-                {% for member in members %}<span class="pg-member-pill"><a href="{% url 'profiles:detail' member.user_id %}">{{ member.user.get_full_name }}</a> · {{ member.role.name }}</span>{% endfor %}
-            </div>
-            {% if not members %}<p class="pg-muted">Первый участник может быть совсем рядом.</p>{% endif %}
-            {% if looking_for %}
-                <p class="pg-muted">Ищем: {{ looking_for }}.</p>
-            {% else %}
-                <p class="pg-muted">Свободных мест по ролям сейчас нет.</p>
-            {% endif %}
+        {% if is_owner or is_member %}
+        <section class="pg-card pg-pad">
+            <a class="pg-outline-btn" href="{% url 'projects:team' project.id %}">Рабочее пространство</a>
             {% if is_member %}
             <form method="post" action="{% url 'applications:leave' project.id %}">
                 {% csrf_token %}
@@ -101,6 +92,7 @@
             </form>
             {% endif %}
         </section>
+        {% endif %}
 
         <div>
             <a class="pg-back-link" href="{% url 'projects:catalog' %}">← Вернуться к проектам</a>
