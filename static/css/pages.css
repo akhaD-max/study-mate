@@ -353,39 +353,66 @@
 .pg-team .pg-withdraw { margin-top: 12px; }
 
 /* ----- Вкладки карточки: Информация / Команда (по макету страницы проекта) ----- */
+.pg-tabs,
+.pg-tabs * {
+    -webkit-appearance: none;
+    appearance: none;
+    box-sizing: border-box;
+}
 .pg-tabs {
-    display: flex;
+    display: flex !important;
     flex-wrap: wrap;
     gap: 6px;
     width: fit-content;
     max-width: 100%;
     margin: 0 0 18px;
     padding: 5px;
+    border: 0 !important;
     border-radius: 11px;
-    background: #eceff4;
+    background: #eceff4 !important;
+    box-shadow: none !important;
+    font-family: inherit;
 }
 .pg-tab {
-    display: inline-flex;
-    align-items: center;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center;
     gap: 8px;
-    padding: 11px 16px;
-    border: 0;
+    margin: 0 !important;
+    padding: 11px 16px !important;
+    border: 0 !important;
     border-radius: 8px;
-    background: transparent;
-    color: #667187;
-    font-family: inherit;
-    font-size: 14px;
-    font-weight: 700;
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    color: #667187 !important;
+    font-family: inherit !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
     line-height: 1.3;
+    text-align: center;
+    text-shadow: none !important;
+    letter-spacing: normal;
+    text-transform: none !important;
     cursor: pointer;
+    appearance: none !important;
+    -webkit-appearance: none !important;
     transition: background .15s ease, color .15s ease, box-shadow .15s ease;
 }
-.pg-tab[aria-selected="true"] {
-    background: #ffffff;
-    color: #2055f5;
-    box-shadow: 0 1px 4px rgb(30 44 77 / .1);
+.pg-tab::-webkit-details-marker,
+.pg-tab::-webkit-inner-spin-button,
+.pg-tab::-webkit-outer-spin-button {
+    display: none;
 }
-.pg-tab:hover { color: #2055f5; }
+.pg-tab[aria-selected="true"] {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #2055f5 !important;
+    box-shadow: 0 1px 4px rgb(30 44 77 / .1) !important;
+}
+.pg-tab:hover { color: #2055f5 !important; }
+.pg-tab[aria-selected="true"]:hover { color: #2055f5 !important; }
 .pg-tab:focus-visible {
     outline: 2px solid #2055f5;
     outline-offset: 2px;

@@ -1,9 +1,7 @@
 // StudyMate · переключатель вкладок на карточке проекта (Информация / Команда).
 // Без JavaScript обе вкладки остаются в DOM; видимость состава в шаблоне
 // ограничена владельцем/участником. Работает после HTMX-обновлений страницы.
-document.addEventListener("click", (event) => {
-    const tab = event.target.closest('[role="tab"]');
-    if (!tab) return;
+function activateTab(tab) {
     const tablist = tab.closest('[role="tablist"]');
     if (!tablist) return;
     const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
@@ -15,6 +13,12 @@ document.addEventListener("click", (event) => {
         if (panel) panel.hidden = !selected;
     });
     tab.focus();
+}
+
+document.addEventListener("click", (event) => {
+    const tab = event.target.closest('[role="tab"]');
+    if (!tab) return;
+    activateTab(tab);
 });
 
 document.addEventListener("keydown", (event) => {
