@@ -1,3 +1,4 @@
+{% load static %}
 <section id="catalog-content" class="catalog-content" aria-label="Каталог проектов">
     {% comment %}Одна GET-форма объединяет поиск, фильтры и сортировку.
     Поля page здесь нет: изменение условий начинает выдачу с первой страницы.{% endcomment %}
@@ -96,7 +97,7 @@
                     <div class="catalog-grid">
                         {% for project in projects %}
                             <article class="catalog-card">
-                                <div class="catalog-card-icon" aria-hidden="true">▱</div>
+                                <div class="catalog-card-icon" aria-hidden="true"><img src="{% static 'catalog/project.svg' %}" alt=""></div>
                                 <div class="catalog-card-copy">
                                     <h3><a href="{% url 'projects:detail' project.id %}">{{ project.title }}</a></h3>
                                     <p class="catalog-card-description">{{ project.description|default:'Описание пока не добавлено.'|truncatechars:160 }}</p>
@@ -105,7 +106,7 @@
                                 </div>
                                 <div class="catalog-card-actions">
                                     {% if project.recruitment_open %}<span class="catalog-badge">Набор открыт</span>{% else %}<span class="catalog-badge catalog-badge-closed">Набор закрыт</span>{% endif %}
-                                    <a href="{% url 'projects:detail' project.id %}">Подробнее <span aria-hidden="true">→</span></a>
+                                    <a href="{% url 'projects:detail' project.id %}">Подробнее <img src="{% static 'catalog/arrow.svg' %}" alt=""></a>
                                 </div>
                             </article>
                         {% endfor %}
