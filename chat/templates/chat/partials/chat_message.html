@@ -1,5 +1,5 @@
 {% load tz chat_tags %}
-<article id="chat-message-{{ message.id }}" class="ch-message">
+<article id="chat-message-{{ message.id }}" class="ch-message {{ message|chat_side:request.user }}">
     <div class="ch-message-meta">
         <strong>{{ message.author|chat_author_name }}</strong>
         <time datetime="{{ message.created_at|utc|date:'c' }}">{{ message.created_at|utc|date:"d.m.Y H:i" }}</time>

@@ -5,7 +5,12 @@
 .ch-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 20px; margin-bottom: 20px; }
 .ch-hint { color: #6b7280; font-size: 12px; }
 .ch-messages { display: flex; flex-direction: column; gap: 12px; max-height: 440px; min-height: 140px; padding: 16px; overflow-y: auto; border: 1px solid #e1e5ef; border-radius: 14px; background: #f7f8fc; }
-.ch-message { padding: 14px 16px; border: 1px solid #e1e5ef; border-radius: 12px; background: white; overflow-wrap: anywhere; }
+.ch-message { padding: 14px 16px; border: 1px solid #e1e5ef; border-radius: 12px; background: white; overflow-wrap: anywhere; max-width: min(82%, 620px); }
+.ch-message-other { align-self: flex-start; border-bottom-left-radius: 4px; }
+/* Свои сообщения прикреплены к правому краю и залиты акцентным синим сайта. */
+.ch-message-own { align-self: flex-end; border-color: #2445ed; background: #2445ed; border-bottom-right-radius: 4px; color: #fff; }
+.ch-message-own .ch-message-meta time { color: #d7defc; }
+.ch-message-own .ch-message-body { color: #fff; }
 .ch-message-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; font-size: 13px; }
 .ch-message-meta time { color: #6b7280; font-size: 11px; }
 .ch-message-body { color: #25272b; font-size: 14px; line-height: 1.6; }
@@ -23,6 +28,6 @@
 .ch-errors ul { margin: 0; padding-left: 20px; }
 @media (max-width: 640px) {
     .ch-messages { max-height: 360px; padding: 10px; }
-    .ch-message { padding: 12px; }
+    .ch-message { padding: 12px; max-width: 94%; }
     .ch-form-actions button { width: 100%; }
 }
