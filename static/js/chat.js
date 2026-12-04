@@ -52,4 +52,20 @@
     for (const name of ["htmx:responseError", "htmx:sendError", "htmx:timeout"]) {
         document.addEventListener(name, showNetworkError);
     }
+
+    // Enter отправляет сообщение, Shift+Enter оставляет перенос строки.
+    // Слушаем keydown на document: переживаем замену панели через HTMX.
+    document.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
+        const field = event.target;
+        if (!field.matches?.(".ch-form textarea")) return;
+        const form = field.closest("form");
+        if (!form) return;
+        event.preventDefault();
+        if (typeof form.requestSubmit === "function") {
+            form.requestSubmit();
+        } else {
+            form.dispatchEvent(new Event("submit", { cancelable: true }));
+        }
+    });
 })();

@@ -57,7 +57,7 @@ class ChatIntegrationTests(TestCase):
         }
         repeated = self.client.get(self.poll, cursor, headers=self.hx)
         self.assertEqual(repeated.context["chat_messages"], [])
-        self.assertNotContains(repeated, 'class="ch-message"')
+        self.assertNotContains(repeated, 'class="ch-message ')
         self.assertContains(repeated, 'id="chat-poll"', count=1)
 
     def test_plain_send_and_relogin_keep_history_and_escape_user_text(self):
@@ -72,8 +72,36 @@ class ChatIntegrationTests(TestCase):
         self.assertContains(history, "&lt;script&gt;")
         self.assertNotContains(history, '<script>alert("чат")</script>')
         self.assertContains(history, "chat-student</strong>")
-        self.assertContains(history, 'class="ch-message"', count=1)
+        self.assertContains(history, 'class="ch-message ch-message-', count=1)
         self.assertNotContains(history, 'class="notice"')
+
+    def test_own_messages_align_right_and_other_messages_align_left(self):
+        self.member_client.post(self.send, {"body": "Сообщение участника"}, headers=self.hx)
+        self.client.post(self.send, {"body": "Сообщение руководителя"}, headers=self.hx)
+        member_message = Message.objects.get(body="Сообщение участника")
+        owner_message = Message.objects.get(body="Сообщение руководителя")
+        owner_view = self.client.get(self.thread, headers=self.hx)
+        self.assertContains(
+            owner_view,
+            f'id="chat-message-{owner_message.pk}" class="ch-message ch-message-own"',
+            count=1,
+        )
+        self.assertContains(
+            owner_view,
+            f'id="chat-message-{member_message.pk}" class="ch-message ch-message-other"',
+            count=1,
+        )
+        member_view = self.member_client.get(self.thread, headers=self.hx)
+        self.assertContains(
+            member_view,
+            f'id="chat-message-{member_message.pk}" class="ch-message ch-message-own"',
+            count=1,
+        )
+        self.assertContains(
+            member_view,
+            f'id="chat-message-{owner_message.pk}" class="ch-message ch-message-other"',
+            count=1,
+        )
 
     def test_invalid_plain_send_returns_full_page_with_bound_form(self):
         for body in ("", " \t\n", "я" * 2001):
