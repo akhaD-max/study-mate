@@ -1,22 +1,26 @@
-{% extends "base.html" %}
+{% extends "workflow.html" %}
 {% load static %}
 {% block title %}StudyMate — Каталог проектов{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{% static 'css/catalog.css' %}"><script src="{% static 'js/catalog.js' %}" defer></script>{% endblock %}
-{% block layout %}
-<div class="catalog-shell catalog-search-page">
-    {% include "projects/partials/header.html" %}
-    <main class="catalog-main">
-        <section class="catalog-hero" aria-labelledby="catalog-title">
-            <div class="catalog-hero-copy">
-                <h1 id="catalog-title">Найди своих. Создай своё.</h1>
-                <p class="catalog-intro">Проекты, опыт и команда для твоего следующего шага</p>
-            </div>
-            <div class="catalog-art" aria-hidden="true">
-                <img class="catalog-spark" src="{% static 'catalog/spark.svg' %}" alt="">
-                <img class="catalog-atom" src="{% static 'catalog/atom.svg' %}" alt="">
-                <span>Твой следующий проект</span>
-            </div>
-        </section>
+{% block extra_head %}
+{{ block.super }}
+<script src="{% static 'js/catalog.js' %}" defer></script>
+{% endblock %}
+{% block workflow_content %}
+<section class="pg-hero pg-hero-grid-a" aria-labelledby="catalog-title">
+    <div class="pg-hero-copy">
+        <h1 id="catalog-title">Каталог проектов</h1>
+        <p>Найдите проект по интересам и присоединяйтесь к команде.</p>
+    </div>
+    <div class="pg-hero-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4">
+            <line x1="12" y1="2" x2="12" y2="22"></line>
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+            <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
+            <line x1="19.07" y1="4.93" x2="4.93" y2="19.07"></line>
+        </svg>
+    </div>
+</section>
+<div class="catalog-search-page">
         <div id="catalog-request-error" class="catalog-request-error" role="alert" hidden>
             <p>Не удалось загрузить проекты. Предыдущая выдача не обновлена.</p>
             <button id="catalog-retry" type="button" hx-push-url="true"
@@ -24,7 +28,5 @@
                     hx-disabled-elt="this">Повторить попытку</button>
         </div>
         {% include "projects/partials/catalog_content.html" %}
-    </main>
-    {% include "partials/site_footer.html" %}
 </div>
 {% endblock %}
