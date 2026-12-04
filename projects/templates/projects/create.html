@@ -6,7 +6,7 @@
     {% csrf_token %}
     {{ form.as_p }}
     <h2>Роли в команде</h2>
-    <p class="muted">Добавь хотя бы одну роль. На каждую можно пригласить от 1 до 20 участников.</p>
+    <p class="muted">Выбери роли из готового списка или добавь свою. На каждую можно пригласить от 1 до 20 участников.</p>
     {% include "projects/partials/role_formset.html" %}
     <div class="actions">
         <button class="action secondary" type="submit" name="action" value="add_role" formnovalidate

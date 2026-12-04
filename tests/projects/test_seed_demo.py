@@ -1,5 +1,4 @@
 from io import StringIO
-from pathlib import Path
 from unittest.mock import patch
 
 from django.contrib.auth import authenticate, get_user_model
@@ -233,17 +232,14 @@ class SeedDemoCommandTests(TestCase):
         )
         self.assertEqual(real_user.password, original_real_hash)
 
-    def test_no_data_migrations_exist_only_schema_migrations(self):
-        root = Path(__file__).resolve().parents[2]
-        migration_files = sorted(root.glob("*/migrations/0*.py"))
-        self.assertEqual(
-            [p.relative_to(root).as_posix() for p in migration_files],
-            [
-                "accounts/migrations/0001_initial.py",
-                "applications/migrations/0001_initial.py",
-                "projects/migrations/0001_initial.py",
-            ],
-        )
+    def test_migrations_do_not_create_demo_accounts_or_projects(self):
+        # Справочники профиля заполняются миграцией, демо-сценарий — командой.
+        self.assertFalse(User.objects.filter(
+            email__in=[DEMO_AUTHOR["email"], *(user["email"] for user in DEMO_STUDENTS)],
+        ).exists())
+        for model in (Category, Project, ProjectRole, ProjectMember, Application):
+            with self.subTest(model=model.__name__):
+                self.assertEqual(model.objects.count(), 0)
 
     def test_search_data_covers_description_filters_occupancy_and_pagination(self):
         call_command("seed_demo", password=DEMO_PASS, stdout=StringIO())

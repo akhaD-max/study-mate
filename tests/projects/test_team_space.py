@@ -58,11 +58,13 @@ class TeamSpaceTests(TestCase):
             self.assertContains(response, self.project.description)
             for teammate in (self.owner, self.member):
                 profile_url = reverse("profiles:detail", args=[teammate.pk])
-                # Состав продублирован: имя и ссылка на профиль встречаются дважды.
+                # Имя участника и отдельная кнопка ведут на один профиль.
                 self.assertContains(
-                    response, f'<a href="{profile_url}">{teammate.full_name}</a>',
-                    count=2, html=True,
+                    response,
+                    f'<a class="pg-member-name" href="{profile_url}">{teammate.full_name}</a>',
+                    count=1, html=True,
                 )
+                self.assertContains(response, f'href="{profile_url}"', count=2)
             # Раздел «Кого ждём» убран с рабочего пространства — описания ролей нет.
             self.assertNotContains(response, self.open_role.description)
             self.assertNotContains(response, "Кого ждём в команду")
@@ -82,8 +84,8 @@ class TeamSpaceTests(TestCase):
         # Статистика мест/ролей убрана с рабочего пространства.
         self.assertNotContains(response, "Свободных мест")
         self.assertNotContains(response, "Ролей в наборе")
-        # Снизу больше нет «Мои проекты» и «Входящие заявки».
-        self.assertNotContains(response, "Мои проекты")
+        # Общая шапка содержит «Мои проекты», дублирующей нижней ссылки нет.
+        self.assertContains(response, reverse("projects:mine"), count=1)
         self.assertNotContains(response, "Входящие заявки")
         self.assertContains(response, reverse("projects:detail", args=[self.project.pk]))
 
@@ -94,7 +96,7 @@ class TeamSpaceTests(TestCase):
         self.assertContains(
             response,
             f'<form method="post" action="{leave_url}">',
-            html=True,
+            html=False,
         )
         self.assertContains(response, 'class="pg-leave-btn"', count=1)
         self.assertContains(response, "Покинуть проект")

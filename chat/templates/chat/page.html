@@ -1,0 +1,15 @@
+{% extends "workflow.html" %}
+{% load static %}
+{% block title %}{{ project.title }} — Чат команды{% endblock %}
+{% block extra_head %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/chat.css' %}">
+<script src="{% static 'js/chat.js' %}" defer></script>
+{% endblock %}
+{% block workflow_content %}
+<div class="ch-context">
+    <a class="pg-back-link" href="{% url 'projects:team' project.id %}">← Рабочее пространство</a>
+    <h1>{{ project.title }}</h1>
+</div>
+{% include "chat/partials/chat_thread.html" %}
+{% endblock %}

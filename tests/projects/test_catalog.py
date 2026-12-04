@@ -20,8 +20,11 @@ class CatalogRenderingTests(SimpleTestCase):
         project_patch.start()
         category_patch.start()
         role_patch = patch("projects.views.list_catalog_role_names", return_value=[])
+        preset_patch = patch("projects.views.list_predefined_role_names", return_value=[])
         role_patch.start()
+        preset_patch.start()
         self.addCleanup(role_patch.stop)
+        self.addCleanup(preset_patch.stop)
         self.addCleanup(project_patch.stop)
         self.addCleanup(category_patch.stop)
         self.url = reverse("main:catalog")
@@ -57,7 +60,8 @@ class CatalogRenderingTests(SimpleTestCase):
         self.queryset.order_by.return_value = [project]
         response = self.client.get(self.url)
         self.assertContains(response, "Проект &lt;script&gt;")
-        self.assertContains(response, "Автор · Наука")
+        self.assertContains(response, "Автор</a>", html=False)
+        self.assertContains(response, "· Наука")
         self.assertContains(response, "Python — свободных мест: 2")
         self.assertNotContains(response, "Проект <script>")
 
@@ -220,6 +224,6 @@ class CatalogDatabaseTests(TestCase):
             Project.objects.create(
                 title=f"Новый {index}", author=self.author, category=self.category
             )
-        # Count + projects + prefetched roles + categories + role names.
-        with self.assertNumQueries(5):
+        # Count + projects + prefetched roles + categories + used names + presets.
+        with self.assertNumQueries(6):
             self.client.get(reverse("main:catalog"))

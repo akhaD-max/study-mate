@@ -22,6 +22,7 @@ urlpatterns = [
     path("accounts/", include("accounts.urls")),
     path("profile/", include("accounts.profile_urls")),
     path("projects/", include("projects.urls")),
+    path("chat/", include("chat.urls")),
     path("", include("applications.urls")),
     path("", include("main.urls")),
 ]

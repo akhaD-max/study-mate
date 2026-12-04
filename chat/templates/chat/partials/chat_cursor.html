@@ -1,0 +1,4 @@
+<div id="chat-poll"
+     hx-get="{% url 'chat:poll' project.id %}?after_created={{ poll_after_created|urlencode }}&amp;after_id={{ poll_after_id|urlencode }}"
+     hx-trigger="every 5s" hx-target="this" hx-swap="outerHTML" hx-sync="#chat-panel:abort"
+     data-chat-cursor="{{ poll_after_id }}"></div>

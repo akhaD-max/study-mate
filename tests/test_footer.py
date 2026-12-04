@@ -63,8 +63,8 @@ class FooterConsistencyTests(TestCase):
         # Правила подвала должны жить только в footer.css, иначе файлы расходятся.
         from pathlib import Path
 
-        catalog_css = Path("static/css/catalog.css").read_text()
-        footer_css = Path("static/css/footer.css").read_text()
+        catalog_css = Path("static/css/catalog.css").read_text(encoding="utf-8")
+        footer_css = Path("static/css/footer.css").read_text(encoding="utf-8")
         self.assertNotIn(".catalog-footer {", catalog_css)
         self.assertIn(".catalog-footer {", footer_css)
         self.assertIn("background: #141416", footer_css)

@@ -1,5 +1,11 @@
 {% extends "workflow.html" %}
+{% load static %}
 {% block title %}{{ project.title }} — Рабочее пространство{% endblock %}
+{% block extra_head %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/chat.css' %}">
+<script src="{% static 'js/chat.js' %}" defer></script>
+{% endblock %}
 {% block workflow_content %}
 <section class="pg-hero pg-hero-detail" aria-labelledby="project-title">
     <div class="pg-hero-copy">
@@ -55,7 +61,9 @@
                 {% endfor %}
             </div>
             <div class="pg-workspace-actions">
-                <button class="pg-btn-gray" type="button" disabled aria-disabled="true">Чат</button>
+                <a class="pg-btn pg-btn-primary" href="{% url 'chat:thread' project.id %}"
+                   hx-get="{% url 'chat:thread' project.id %}" hx-target="#chat-panel"
+                   hx-swap="outerHTML" hx-sync="#chat-panel:drop">Чат</a>
                 <button class="pg-btn-gray" type="button" disabled aria-disabled="true">Задачи</button>
             </div>
             <p class="pg-footnote">Состав команды доступен только руководителю и участникам проекта.</p>
@@ -69,6 +77,14 @@
                 >Покинуть проект</button>
             </form>
             {% endif %}
+        </section>
+
+        <section id="chat-panel" class="pg-card pg-pad ch-panel"
+                 hx-get="{% url 'chat:thread' project.id %}" hx-trigger="load once" hx-swap="outerHTML">
+            <h2 class="pg-card-title pg-card-title-flush">Чат команды</h2>
+            <p class="ch-loading" role="status">Загрузка чата…</p>
+            <p class="ch-network-error" role="alert" hidden></p>
+            <a class="pg-back-link" href="{% url 'chat:thread' project.id %}">Открыть чат отдельной страницей</a>
         </section>
 
         <div>

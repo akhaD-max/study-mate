@@ -1,3 +1,4 @@
+{% load static %}
 <section id="catalog-content" class="catalog-content" aria-label="Каталог проектов">
     {% comment %}Одна GET-форма объединяет поиск, фильтры и сортировку.
     Поля page здесь нет: изменение условий начинает выдачу с первой страницы.{% endcomment %}
@@ -54,10 +55,24 @@
                     <label for="catalog-role">Роль в команде</label>
                     <select id="catalog-role" name="role">
                         <option value="">Любая роль</option>
-                        {% for role_name in role_names %}<option value="{{ role_name }}"{% if selected_role|lower == role_name|lower %} selected{% endif %}>{{ role_name }}</option>{% endfor %}
+                        <optgroup label="Готовые роли">
+                            {% for role_name in predefined_role_names %}<option value="{{ role_name }}"{% if selected_role|lower == role_name|lower %} selected{% endif %}>{{ role_name }}</option>{% endfor %}
+                        </optgroup>
+                        {% if show_custom_roles and custom_role_names %}
+                        <optgroup label="Авторские роли">
+                            {% for role_name in custom_role_names %}<option value="{{ role_name }}" data-custom-role="true"{% if selected_role|lower == role_name|lower %} selected{% endif %}>{{ role_name }}</option>{% endfor %}
+                        </optgroup>
+                        {% elif selected_custom_role %}
+                            <option value="{{ selected_role }}" data-custom-role="true" selected>{{ selected_role }} (авторская роль)</option>
+                        {% endif %}
                         {% if unknown_role %}<option value="{{ selected_role }}" selected>{{ selected_role }} — не найдено</option>{% endif %}
                     </select>
                     {% for error in filter_errors.role %}<p class="catalog-field-error" role="alert" data-field="role">{{ error }}</p>{% endfor %}
+                    <label class="catalog-custom-roles" for="catalog-custom-roles">
+                        <input id="catalog-custom-roles" type="checkbox" name="custom_roles" value="true"{% if show_custom_roles %} checked{% endif %}>
+                        Показать авторские роли
+                    </label>
+                    {% for error in filter_errors.custom_roles %}<p class="catalog-field-error" role="alert" data-field="custom_roles">{{ error }}</p>{% endfor %}
                     {% comment %}Поля формата участия в БД нет: оставляем место из
                     макета недоступным и не отправляем фиктивный параметр.{% endcomment %}
                     <label for="catalog-format">Формат участия</label>
@@ -96,7 +111,7 @@
                     <div class="catalog-grid">
                         {% for project in projects %}
                             <article class="catalog-card">
-                                <div class="catalog-card-icon" aria-hidden="true">▱</div>
+                                <div class="catalog-card-icon" aria-hidden="true"><img src="{% static 'catalog/project.svg' %}" alt=""></div>
                                 <div class="catalog-card-copy">
                                     <h3><a href="{% url 'projects:detail' project.id %}">{{ project.title }}</a></h3>
                                     <p class="catalog-card-description">{{ project.description|default:'Описание пока не добавлено.'|truncatechars:160 }}</p>
@@ -105,7 +120,7 @@
                                 </div>
                                 <div class="catalog-card-actions">
                                     {% if project.recruitment_open %}<span class="catalog-badge">Набор открыт</span>{% else %}<span class="catalog-badge catalog-badge-closed">Набор закрыт</span>{% endif %}
-                                    <a href="{% url 'projects:detail' project.id %}">Подробнее <span aria-hidden="true">→</span></a>
+                                    <a href="{% url 'projects:detail' project.id %}">Подробнее <img src="{% static 'catalog/arrow.svg' %}" alt=""></a>
                                 </div>
                             </article>
                         {% endfor %}

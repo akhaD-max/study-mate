@@ -1,7 +1,10 @@
+import re
+
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.db.models import Count, Prefetch, Q
+from django.forms.utils import ErrorDict, ErrorList
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.http import urlencode
@@ -26,6 +29,7 @@ from .selectors import (
     get_project,
     get_team_project,
     list_catalog_role_names,
+    list_predefined_role_names,
     list_roles,
 )
 from .services import create_project, get_role_for_skill_edit, update_role_skills
@@ -140,6 +144,10 @@ def catalog(request):
         )
     categories = list(Category.objects.all())
     role_names = list(list_catalog_role_names())
+    predefined_roles = list(list_predefined_role_names())
+    predefined_keys = {name.casefold() for name in predefined_roles}
+    custom_role_names = [name for name in role_names if name.casefold() not in predefined_keys]
+    show_custom_roles = values.get("custom_roles", request.GET.get("custom_roles") == "true")
     # Успешные поля показываем нормализованными; ошибочный ввод сохраняем,
     # чтобы пользователь мог исправить его, а не набирать условия заново.
     selected_direction = values.get("direction", form["direction"].value()) or ""
@@ -173,6 +181,7 @@ def catalog(request):
         "q": search_query,
         "direction": selected_direction,
         "role": selected_role,
+        "custom_roles": "true" if show_custom_roles else "",
         "open_only": "" if selected_open_only else "false",
         "sort": "" if sort_value == "newest" else sort_value,
     }
@@ -218,6 +227,12 @@ def catalog(request):
         "project_count": page.paginator.count,
         "categories": categories,
         "role_names": role_names,
+        "predefined_role_names": predefined_roles,
+        "custom_role_names": custom_role_names,
+        "show_custom_roles": show_custom_roles,
+        "selected_custom_role": selected_role.casefold() in {
+            name.casefold() for name in custom_role_names
+        },
         "active_filters": active_filters,
         "reset_url": catalog_href({}),
         "selected_direction": selected_direction,
@@ -226,7 +241,7 @@ def catalog(request):
             category.slug == selected_direction for category in categories
         ),
         "unknown_role": selected_role and not any(
-            name.lower() == selected_role.lower() for name in role_names
+            name.casefold() == selected_role.casefold() for name in [*role_names, *predefined_roles]
         ),
         "search_query": search_query,
         "sort": values.get("sort", "newest"),
@@ -247,17 +262,31 @@ def catalog(request):
 @require_http_methods(["GET", "POST"])
 def create(request):
     data = request.POST if request.method == "POST" else None
-    adding_role = data is not None and request.POST.get("action") == "add_role"
-    if adding_role:
+    action = request.POST.get("action", "") if data is not None else ""
+    adding_role = action == "add_role"
+    switching_role = re.fullmatch(r"role_(custom|standard):(\d{1,4})", action)
+    updating_roles = adding_role or switching_role is not None
+    if updating_roles:
         data = data.copy()
         try:
             total = int(data.get("roles-TOTAL_FORMS", 0))
         except (TypeError, ValueError):
             total = 0
-        data["roles-TOTAL_FORMS"] = str(min(max(total, 0) + 1, 1000))
+        if adding_role:
+            data["roles-TOTAL_FORMS"] = str(min(max(total, 0) + 1, 1000))
+        elif 0 <= int(switching_role[2]) < min(total, 1000):
+            data[f"roles-{int(switching_role[2])}-role_source"] = switching_role[1]
     form = ProjectCreateForm(data)
     role_formset = ProjectRoleFormSet(data)
-    if request.method == "POST" and not adding_role:
+    if updating_roles:
+        # Это редактирование черновика: ошибки показываем только при публикации.
+        # Формы остаются bound, поэтому все введённые значения сохраняются.
+        form._errors = ErrorDict()
+        role_formset._errors = []
+        role_formset._non_form_errors = ErrorList()
+        for role_form in role_formset:
+            role_form._errors = ErrorDict()
+    if request.method == "POST" and not updating_roles:
         valid_form = form.is_valid()
         valid_roles = role_formset.is_valid()
         if valid_form and valid_roles:
@@ -279,7 +308,7 @@ def create(request):
                 return redirect("projects:detail", project_id=project.pk)
     context = {"form": form, "role_formset": role_formset}
     template = "projects/create.html"
-    if adding_role and request.headers.get("HX-Request") == "true":
+    if updating_roles and request.headers.get("HX-Request") == "true":
         # HTMX заменяет только набор ролей, не перерисовывая страницу целиком.
         template = "projects/partials/role_formset.html"
     return render(request, template, context)

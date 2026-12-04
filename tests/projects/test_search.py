@@ -129,7 +129,7 @@ class ProjectSearchTests(TestCase):
         self.client.logout()
         self.assertRedirects(self.client.post(reverse("accounts:register"), {
             "email": "search-new@example.com", "password": "Password!1",
-        }), reverse("main:home"), target_status_code=302)
+        }), reverse("profiles:edit"))
         self.client.logout()
         detail = reverse("projects:detail", args=[self.project.pk])
         self.assertRedirects(self.client.get(detail), f"{reverse('accounts:login')}?next={detail}")
