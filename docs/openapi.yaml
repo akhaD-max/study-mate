@@ -98,6 +98,17 @@ paths:
             maxLength: 100
             default: ''
           example: Backend-разработчик
+        - name: custom_roles
+          in: query
+          description: |
+            Добавить авторские названия в список вариантов роли. По умолчанию
+            показываются все активные accounts.Specialization, независимо от вакансий.
+            Авторские варианты — существующие названия ProjectRole, отсутствующие
+            в готовом списке. Переключатель сам не ограничивает выдачу проектов;
+            выбранная роль фильтруется параметром role. Повторы запрещены.
+          schema:
+            type: boolean
+            default: false
         - name: sort
           in: query
           description: |
@@ -192,7 +203,9 @@ paths:
           project_count: Число проектов после фильтров, до пагинации.
           categories: Направления с UUID id, name и slug.
           role_names: Названия ролей из БД без повторов регистра.
-          selection: search_query, selected_direction, selected_role, sort и open_only.
+          predefined_role_names: Готовые названия из активных accounts.Specialization.
+          custom_role_names: Используемые в проектах названия вне готового списка.
+          selection: search_query, selected_direction, selected_role, show_custom_roles, sort и open_only.
           filter_errors: Ошибки формы по именам параметров.
           project_fields: id, title, description, status, category, author, member_count, catalog_roles.
   /projects/{id}/apply/:

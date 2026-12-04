@@ -55,10 +55,24 @@
                     <label for="catalog-role">Роль в команде</label>
                     <select id="catalog-role" name="role">
                         <option value="">Любая роль</option>
-                        {% for role_name in role_names %}<option value="{{ role_name }}"{% if selected_role|lower == role_name|lower %} selected{% endif %}>{{ role_name }}</option>{% endfor %}
+                        <optgroup label="Готовые роли">
+                            {% for role_name in predefined_role_names %}<option value="{{ role_name }}"{% if selected_role|lower == role_name|lower %} selected{% endif %}>{{ role_name }}</option>{% endfor %}
+                        </optgroup>
+                        {% if show_custom_roles and custom_role_names %}
+                        <optgroup label="Авторские роли">
+                            {% for role_name in custom_role_names %}<option value="{{ role_name }}" data-custom-role="true"{% if selected_role|lower == role_name|lower %} selected{% endif %}>{{ role_name }}</option>{% endfor %}
+                        </optgroup>
+                        {% elif selected_custom_role %}
+                            <option value="{{ selected_role }}" data-custom-role="true" selected>{{ selected_role }} (авторская роль)</option>
+                        {% endif %}
                         {% if unknown_role %}<option value="{{ selected_role }}" selected>{{ selected_role }} — не найдено</option>{% endif %}
                     </select>
                     {% for error in filter_errors.role %}<p class="catalog-field-error" role="alert" data-field="role">{{ error }}</p>{% endfor %}
+                    <label class="catalog-custom-roles" for="catalog-custom-roles">
+                        <input id="catalog-custom-roles" type="checkbox" name="custom_roles" value="true"{% if show_custom_roles %} checked{% endif %}>
+                        Показать авторские роли
+                    </label>
+                    {% for error in filter_errors.custom_roles %}<p class="catalog-field-error" role="alert" data-field="custom_roles">{{ error }}</p>{% endfor %}
                     {% comment %}Поля формата участия в БД нет: оставляем место из
                     макета недоступным и не отправляем фиктивный параметр.{% endcomment %}
                     <label for="catalog-format">Формат участия</label>

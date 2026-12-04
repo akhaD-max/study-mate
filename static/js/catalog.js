@@ -26,6 +26,13 @@
     });
     document.addEventListener('change', (event) => {
         if (event.target.id === 'catalog-sort') event.target.form.requestSubmit();
+        if (event.target.id === 'catalog-custom-roles') {
+            const role = document.getElementById('catalog-role');
+            if (!event.target.checked && role.selectedOptions[0]?.dataset.customRole === 'true') {
+                role.value = '';
+            }
+            event.target.form.requestSubmit();
+        }
     });
     document.addEventListener('htmx:beforeSwap', (event) => {
         if (!isCatalog(event)) return;

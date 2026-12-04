@@ -2,6 +2,26 @@
     {{ role_formset.management_form }}
     {{ role_formset.non_form_errors }}
     {% for role_form in role_formset %}
-        <fieldset class="role-fields"><legend>Роль {{ forloop.counter }}</legend>{{ role_form.as_p }}</fieldset>
+        <fieldset class="role-fields">
+            <legend>Роль {{ forloop.counter }}</legend>
+            {{ role_form.non_field_errors }}
+            {{ role_form.role_source }}{{ role_form.role_source.errors }}
+            {% if role_form.is_custom %}
+                {{ role_form.name.as_hidden }}
+                <p>{{ role_form.custom_name.label_tag }}{{ role_form.custom_name }}{{ role_form.custom_name.errors }}</p>
+                <button class="action secondary role-choice-toggle" type="submit" name="action"
+                        value="role_standard:{{ forloop.counter0 }}" formnovalidate
+                        hx-post="{% url 'projects:create' %}" hx-target="#role-formset" hx-swap="outerHTML">Выбрать готовую роль</button>
+            {% else %}
+                {{ role_form.custom_name.as_hidden }}
+                <p>{{ role_form.name.label_tag }}{{ role_form.name }}{{ role_form.name.errors }}</p>
+                <button class="action secondary role-choice-toggle" type="submit" name="action"
+                        value="role_custom:{{ forloop.counter0 }}" formnovalidate
+                        hx-post="{% url 'projects:create' %}" hx-target="#role-formset" hx-swap="outerHTML">+ Добавить свою роль</button>
+            {% endif %}
+            <p>{{ role_form.capacity.label_tag }}{{ role_form.capacity }}{{ role_form.capacity.errors }}</p>
+            <p>{{ role_form.description.label_tag }}{{ role_form.description }}{{ role_form.description.errors }}<span class="muted">{{ role_form.description.help_text }}</span></p>
+            <p>{{ role_form.required_skills.label_tag }}{{ role_form.required_skills }}{{ role_form.required_skills.errors }}</p>
+        </fieldset>
     {% endfor %}
 </div>

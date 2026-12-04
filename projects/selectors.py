@@ -2,6 +2,8 @@ from django.db.models import Count, Exists, F, Min, OuterRef, Prefetch, Q
 from django.db.models.functions import Lower
 from django.shortcuts import get_object_or_404
 
+from accounts.models import Specialization
+
 from .models import Category, Project, ProjectRole
 
 
@@ -37,6 +39,18 @@ def list_catalog_role_names():
     """
     return (
         ProjectRole.objects.order_by()
+        .annotate(role_key=Lower("name"))
+        .values("role_key")
+        .annotate(label=Min("name"))
+        .order_by("role_key")
+        .values_list("label", flat=True)
+    )
+
+
+def list_predefined_role_names():
+    """Единый готовый список для создания проекта и фильтра каталога."""
+    return (
+        Specialization.objects.filter(is_active=True).order_by()
         .annotate(role_key=Lower("name"))
         .values("role_key")
         .annotate(label=Min("name"))

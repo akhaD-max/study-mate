@@ -6,7 +6,7 @@ from django.forms import BaseFormSet, formset_factory
 from accounts.models import Skill
 
 from .models import Category
-from .selectors import list_categories
+from .selectors import list_categories, list_predefined_role_names
 
 
 class CatalogFilterForm(forms.Form):
@@ -26,6 +26,11 @@ class CatalogFilterForm(forms.Form):
         error_messages={"invalid": "Некорректный формат направления"},
     )
     role = forms.CharField(required=False, max_length=100)
+    custom_roles = forms.ChoiceField(
+        required=False,
+        choices=[("true", "Показать авторские роли"), ("false", "Только готовый список")],
+        error_messages={"invalid_choice": "Некорректный выбор списка ролей"},
+    )
     open_only = forms.ChoiceField(
         choices=[("true", "Только с открытым набором"), ("false", "Все проекты")],
         error_messages={
@@ -47,6 +52,9 @@ class CatalogFilterForm(forms.Form):
     def clean_open_only(self):
         # bool("false") даёт True; разбираем строковое значение явно.
         return self.cleaned_data["open_only"] == "true"
+
+    def clean_custom_roles(self):
+        return self.cleaned_data["custom_roles"] == "true"
 
     def clean_sort(self):
         value = self.cleaned_data["sort"]
@@ -120,12 +128,65 @@ class RoleSkillsForm(forms.Form):
 
 
 class ProjectRoleForm(RoleSkillsForm):
-    field_order = ("name", "capacity", "description", "required_skills")
-    name = forms.CharField(label="Название роли", max_length=100)
+    field_order = ("role_source", "name", "custom_name", "capacity", "description", "required_skills")
+    role_source = forms.ChoiceField(
+        choices=[("standard", "Готовая роль"), ("custom", "Авторская роль")],
+        initial="standard", widget=forms.HiddenInput,
+    )
+    name = forms.CharField(label="Название роли", max_length=100, required=False)
+    custom_name = forms.CharField(label="Название авторской роли", max_length=100, required=False)
     capacity = forms.IntegerField(label="Количество мест", min_value=1, max_value=20)
+
+    def __init__(self, data=None, *args, role_presets=None, **kwargs):
+        names = list(list_predefined_role_names()) if role_presets is None else role_presets
+        self.preset_names = {name.casefold(): name for name in names}
+        prefix = kwargs.get("prefix")
+        source_key = f"{prefix}-role_source" if prefix else "role_source"
+        name_key = f"{prefix}-name" if prefix else "name"
+        custom_key = f"{prefix}-custom_name" if prefix else "custom_name"
+        if data is not None and source_key not in data:
+            # Сохраняем контракт сервиса и старые формы, где передавался только name.
+            data = data.copy()
+            name = data.get(name_key, "").strip()
+            data[source_key] = "standard"
+            if name and name.casefold() not in self.preset_names:
+                data[source_key] = "custom"
+                data[custom_key] = name
+        if data is not None and data.get(source_key) == "standard":
+            name = data.get(name_key, "").strip()
+            if name.casefold() in self.preset_names:
+                data = data.copy()
+                data[name_key] = self.preset_names[name.casefold()]
+        super().__init__(data, *args, **kwargs)
+        self.fields["name"].widget = forms.Select(
+            choices=[("", "Выберите готовую роль"), *((name, name) for name in names)],
+        )
+        self.is_custom = self["role_source"].value() == "custom"
+
+    def clean(self):
+        cleaned = super().clean()
+        source = cleaned.get("role_source")
+        if source == "custom":
+            name = cleaned.get("custom_name", "")
+            if not name and "custom_name" not in self.errors:
+                self.add_error("custom_name", "Введите название своей роли.")
+        else:
+            name = cleaned.get("name", "")
+            if "name" not in self.errors and name.casefold() not in self.preset_names:
+                self.add_error("name", "Выберите роль из готового списка или добавьте свою.")
+        if name:
+            cleaned["name"] = self.preset_names.get(name.casefold(), name)
+        return cleaned
 
 
 class BaseProjectRoleFormSet(BaseFormSet):
+    def __init__(self, *args, **kwargs):
+        self.role_presets = list(list_predefined_role_names())
+        super().__init__(*args, **kwargs)
+
+    def get_form_kwargs(self, index):
+        return {**super().get_form_kwargs(index), "role_presets": self.role_presets}
+
     @classmethod
     def get_default_prefix(cls):
         return "roles"
