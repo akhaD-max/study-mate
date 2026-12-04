@@ -1,0 +1,30 @@
+<section id="chat-panel" class="pg-card pg-pad ch-panel" aria-labelledby="chat-title">
+    <div class="ch-heading">
+        <h2 class="pg-card-title pg-card-title-flush" id="chat-title">Чат команды</h2>
+        <span class="ch-hint">Только для участников проекта · время UTC</span>
+    </div>
+    <div id="chat-messages" class="ch-messages" role="log" aria-live="polite" aria-label="Сообщения команды" tabindex="0">
+        {% for message in chat_messages %}
+            {% include "chat/partials/chat_message.html" %}
+        {% empty %}
+            <p class="ch-empty">Пока нет сообщений. Напишите первым.</p>
+        {% endfor %}
+    </div>
+    <p class="ch-network-error" role="alert" hidden></p>
+    <form class="ch-form" method="post" action="{% url 'chat:send' project.id %}"
+          hx-post="{% url 'chat:send' project.id %}" hx-target="#chat-panel" hx-swap="outerHTML"
+          hx-sync="#chat-panel:drop" hx-disabled-elt="find button" hx-indicator="#chat-sending">
+        {% csrf_token %}
+        <label for="{{ form.body.id_for_label }}">Сообщение команде</label>
+        {{ form.body }}
+        {% if form.errors %}
+        <div class="ch-errors" role="alert">{{ form.body.errors }}{{ form.non_field_errors }}</div>
+        {% endif %}
+        <div class="ch-form-actions">
+            <span class="ch-hint">До 2000 символов</span>
+            <span id="chat-sending" class="htmx-indicator ch-hint" role="status">Отправляем…</span>
+            <button class="pg-btn pg-btn-primary" type="submit">Отправить</button>
+        </div>
+    </form>
+    {% include "chat/partials/chat_cursor.html" %}
+</section>

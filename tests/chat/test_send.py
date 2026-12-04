@@ -25,7 +25,7 @@ class ChatSendTests(ChatTestCase):
         self.assertLessEqual(before_send, message.created_at)
         self.assertLessEqual(message.created_at, timezone.now())
         self.assertEqual(response.context["project"], self.project)
-        self.assertEqual(response.context["messages"], [message])
+        self.assertEqual(response.context["chat_messages"], [message])
         self.assertEqual(response.context["last_created"], message.created_at.isoformat())
         self.assertEqual(response.context["last_id"], str(message.pk))
         self.assertFalse(response.context["form"].is_bound)

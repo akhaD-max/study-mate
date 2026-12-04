@@ -31,23 +31,23 @@ class ChatPollTests(ChatTestCase):
     def test_thread_returns_latest_50_in_ascending_order(self):
         response = self.client.get(self.thread_url, headers=self.hx)
         self.assertEqual(response.status_code, 200)
-        messages = response.context["messages"]
+        messages = response.context["chat_messages"]
         self.assertEqual([message.pk.int for message in messages], list(range(54, 104)))
         self.assertEqual(response.context["last_created"], messages[-1].created_at.isoformat())
         self.assertEqual(response.context["last_id"], str(messages[-1].pk))
 
     def test_poll_limits_batch_and_advances_by_time_and_uuid(self):
         response = self.poll_from(self.timestamp, UUID(int=1))
-        self.assertEqual([m.pk.int for m in response.context["messages"]], list(range(2, 102)))
+        self.assertEqual([m.pk.int for m in response.context["chat_messages"]], list(range(2, 102)))
         self.assertEqual(response.context["poll_after_created"], self.timestamp.isoformat())
         self.assertEqual(response.context["poll_after_id"], str(UUID(int=101)))
         response = self.poll_from(self.timestamp, UUID(int=101))
-        messages = response.context["messages"]
+        messages = response.context["chat_messages"]
         self.assertEqual([m.pk.int for m in messages], [102, 103])
         self.assertEqual(response.context["poll_after_created"], messages[-1].created_at.isoformat())
         self.assertEqual(response.context["poll_after_id"], str(UUID(int=103)))
         response = self.poll_from(messages[-1].created_at, messages[-1].pk)
-        self.assertEqual(response.context["messages"], [])
+        self.assertEqual(response.context["chat_messages"], [])
         self.assertEqual(response.context["poll_after_created"], messages[-1].created_at.isoformat())
         self.assertEqual(response.context["poll_after_id"], str(messages[-1].pk))
 
@@ -67,7 +67,7 @@ class ChatPollTests(ChatTestCase):
                 })
                 self.assertEqual(response.status_code, 200)
                 self.assertTemplateUsed(response, "chat/partials/chat_poll.html")
-                self.assertEqual(response.context["messages"], [])
+                self.assertEqual(response.context["chat_messages"], [])
                 self.assertEqual(response.context["poll_after_created"], after_created)
                 self.assertEqual(response.context["poll_after_id"], after_id)
 

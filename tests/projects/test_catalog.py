@@ -57,7 +57,8 @@ class CatalogRenderingTests(SimpleTestCase):
         self.queryset.order_by.return_value = [project]
         response = self.client.get(self.url)
         self.assertContains(response, "Проект &lt;script&gt;")
-        self.assertContains(response, "Автор · Наука")
+        self.assertContains(response, "Автор</a>", html=False)
+        self.assertContains(response, "· Наука")
         self.assertContains(response, "Python — свободных мест: 2")
         self.assertNotContains(response, "Проект <script>")
 

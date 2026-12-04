@@ -96,10 +96,6 @@
 .catalog-search-page .catalog-content { padding: 32px 0 0; }
 .catalog-search-page .catalog-filters { padding: 0; border: 0; }
 .catalog-search-panel { padding: 20px 24px; border: 1px solid var(--catalog-line); border-radius: 10px; background: white; }
-.catalog-active-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.catalog-active-chip { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; padding: 8px 14px; border: 1px solid var(--catalog-ink); border-radius: 8px; background: var(--catalog-lime); color: var(--catalog-ink); font-size: 13px; overflow-wrap: anywhere; }
-.catalog-active-chip-reset { background: white; }
-.catalog-active-chip:hover { box-shadow: 2px 2px var(--catalog-ink); }
 .catalog-search-panel > label { display: block; margin-bottom: 8px; color: #6a6d76; font-size: 13px; }
 .catalog-search-page .catalog-search { max-width: none; align-items: center; gap: 12px; }
 .catalog-search-page .catalog-search input { border-radius: 7px; border-color: #e4e5eb; padding: 11px 14px; font-size: 14px; }

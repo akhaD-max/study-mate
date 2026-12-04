@@ -63,7 +63,7 @@ class ChatAccessTests(ChatTestCase):
     def test_empty_thread_starts_with_blank_form_and_cursor(self):
         response = self.client.get(self.thread_url, headers=self.hx)
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.context["messages"], [])
+        self.assertEqual(response.context["chat_messages"], [])
         self.assertEqual(response.context["last_created"], "")
         self.assertEqual(response.context["last_id"], "")
         self.assertFalse(response.context["form"].is_bound)

@@ -5,6 +5,7 @@ from django.core.exceptions import PermissionDenied
 from django.http import Http404, HttpResponseRedirect
 from django.shortcuts import render
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 from django.utils.timezone import is_aware
 from django.views.decorators.cache import never_cache
@@ -19,14 +20,19 @@ from .services import post_message
 
 
 def _render_thread(request, template, project, form):
+    opened_at = timezone.now()
     messages = recent_messages(project.pk)
     last_message = messages[-1] if messages else None
     return render(request, template, {
         "project": project,
-        "messages": messages,
+        "chat_messages": messages,
         "form": form,
         "last_created": last_message.created_at.isoformat() if last_message else "",
         "last_id": str(last_message.pk) if last_message else "",
+        "poll_after_created": (
+            last_message.created_at.isoformat() if last_message else opened_at.isoformat()
+        ),
+        "poll_after_id": str(last_message.pk) if last_message else str(UUID(int=0)),
     })
 
 
@@ -45,6 +51,7 @@ def thread(request, project_id):
 
 
 @never_cache
+@vary_on_headers("HX-Request")
 @login_required
 @require_POST
 def send(request, project_id):
@@ -58,7 +65,12 @@ def send(request, project_id):
         if request.headers.get("HX-Request") != "true":
             return HttpResponseRedirect(reverse("chat:thread", args=[project.pk]))
         form = ChatMessageForm()
-    return _render_thread(request, "chat/partials/chat_thread.html", project, form)
+    template = (
+        "chat/partials/chat_thread.html"
+        if request.headers.get("HX-Request") == "true"
+        else "chat/page.html"
+    )
+    return _render_thread(request, template, project, form)
 
 
 def _parse_cursor(after_created, after_id):
@@ -87,7 +99,7 @@ def poll(request, project_id):
         after_id = str(messages[-1].pk)
     return render(request, "chat/partials/chat_poll.html", {
         "project": project,
-        "messages": messages,
+        "chat_messages": messages,
         "poll_after_created": after_created,
         "poll_after_id": after_id,
     })
