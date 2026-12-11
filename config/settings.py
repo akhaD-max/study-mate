@@ -65,6 +65,7 @@ INSTALLED_APPS = [
     'projects',
     'applications',
     'chat',
+    'tasks',
 ]
 
 # Своя модель пользователя задана до первых миграций.
