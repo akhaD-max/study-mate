@@ -1,0 +1,27 @@
+<section class="pg-card pg-pad pg-team pg-tab-panel pg-tab-panel-team" id="pg-panel-team"
+         role="tabpanel" aria-labelledby="pg-tab-team" tabindex="0" {% if active_tab != 'team' %}hidden{% endif %}>
+    <h2 class="pg-card-title pg-card-title-flush">Наша команда</h2>
+    <div class="pg-member-list">
+        {% for person in team_roster %}
+        <article class="pg-member-row">
+            <span class="pg-avatar" aria-hidden="true">{{ person.initials }}</span>
+            <div class="pg-member-meta">
+                <a class="pg-member-name" href="{% url 'profiles:detail' person.user_id %}">{{ person.full_name }}</a>
+                <span class="pg-member-role">{{ person.role_label }}</span>
+            </div>
+            <a class="pg-outline-btn" href="{% url 'profiles:detail' person.user_id %}">Профиль</a>
+        </article>
+        {% endfor %}
+    </div>
+    <p class="pg-footnote">Состав команды доступен только руководителю и участникам проекта.</p>
+    {% if workspace_page == 'detail' %}
+        <a class="pg-outline-btn" href="{% url 'projects:team' project.id %}">Рабочее пространство</a>
+    {% endif %}
+    {% if is_member %}
+    <form method="post" action="{% url 'applications:leave' project.id %}">
+        {% csrf_token %}
+        <button class="pg-leave-btn" type="submit"
+                data-confirm="Покинуть проект? После выхода вы потеряете доступ к команде.">Покинуть проект</button>
+    </form>
+    {% endif %}
+</section>

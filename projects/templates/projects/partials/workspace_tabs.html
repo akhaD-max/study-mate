@@ -1,0 +1,15 @@
+<div class="pg-tabs" role="tablist" aria-label="Разделы проекта">
+    <a class="pg-tab" role="tab" id="pg-tab-info" href="{{ workspace_url }}"
+       aria-controls="pg-panel-info" aria-selected="{% if active_tab == 'info' %}true{% else %}false{% endif %}"
+       {% if active_tab != 'info' %}tabindex="-1"{% endif %}>О проекте</a>
+    <a class="pg-tab" role="tab" id="pg-tab-team" href="{{ workspace_url }}?tab=team"
+       aria-controls="pg-panel-team" aria-selected="{% if active_tab == 'team' %}true{% else %}false{% endif %}"
+       {% if active_tab != 'team' %}tabindex="-1"{% endif %}>Участники <span class="pg-tab-count">{{ team_count }}</span></a>
+    <a class="pg-tab" role="tab" id="pg-tab-chat" href="{{ workspace_url }}?tab=chat"
+       aria-controls="pg-panel-chat" aria-selected="{% if active_tab == 'chat' %}true{% else %}false{% endif %}"
+       {% if active_tab != 'chat' %}tabindex="-1"{% endif %}>Чат</a>
+    <a class="pg-tab" role="tab" id="pg-tab-tasks" href="{% url 'tasks:board' project.id %}"
+       data-workspace-url="{{ workspace_url }}?tab=tasks"
+       aria-controls="pg-panel-tasks" aria-selected="{% if active_tab == 'tasks' %}true{% else %}false{% endif %}"
+       {% if active_tab != 'tasks' %}tabindex="-1"{% endif %}>Задачи</a>
+</div>

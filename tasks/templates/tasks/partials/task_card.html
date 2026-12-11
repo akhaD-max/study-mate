@@ -1,0 +1,35 @@
+{% load chat_tags %}
+<li class="tk-card" id="tk-task-{{ task.id }}">
+    <details class="tk-card-details" {% if task.edit_form.is_bound %}open{% endif %}>
+        <summary>
+            <strong>{{ task.title }}</strong>
+            <span class="tk-meta">
+                {% if task.assignee %}{{ task.assignee.user|chat_author_name }} · {{ task.assignee.role.name }}{% else %}Не назначен{% endif %}
+                {% if task.due_date %} · <time datetime="{{ task.due_date|date:'Y-m-d' }}">{{ task.due_date|date:"j E Y" }}</time>{% endif %}
+            </span>
+        </summary>
+        {% if task.description %}
+        <div class="tk-description pg-prose">{{ task.description|linebreaks }}</div>
+        {% endif %}
+        <p class="tk-meta">Создана <time datetime="{{ task.created_at|date:'c' }}">{{ task.created_at|date:"d.m.Y" }}</time></p>
+
+        {% if task.allowed_transitions %}
+        {% url 'tasks:status' project.id task.id as status_url %}
+        <form class="tk-transitions" method="post" action="{{ status_url }}"
+              hx-post="{{ status_url }}" hx-target="#tasks-panel" hx-swap="outerHTML" hx-sync="#tasks-panel:drop">
+            {% csrf_token %}
+            {% for status, label in task.allowed_transitions %}
+                <button class="pg-outline-btn" type="submit" name="status" value="{{ status }}">{{ label }}</button>
+            {% endfor %}
+        </form>
+        {% endif %}
+
+        {% if is_leader %}
+        <details class="tk-edit" {% if task.edit_form.is_bound %}open{% endif %}>
+            <summary><span>Редактировать</span></summary>
+            {% url 'tasks:edit' project.id task.id as edit_url %}
+            {% include "tasks/partials/task_form.html" with form=task.edit_form action_url=edit_url submit_label="Сохранить" %}
+        </details>
+        {% endif %}
+    </details>
+</li>

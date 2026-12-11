@@ -1,0 +1,36 @@
+<section class="pg-card pg-pad" id="tasks-panel" aria-live="polite">
+    {% url 'tasks:board' project.id as board_url %}
+    <div class="tk-board-heading">
+        <h2 class="pg-card-title pg-card-title-flush">Доска задач</h2>
+        {% if is_leader %}
+        <a class="pg-btn pg-btn-primary" id="tk-open" href="{{ board_url }}?create=1#tk-dialog"
+           aria-haspopup="dialog"><span aria-hidden="true">+</span> Создать задачу</a>
+        {% endif %}
+    </div>
+    {% if alert %}<p class="notice error" role="alert">{{ alert }}</p>{% endif %}
+    <p class="tk-network-error pg-field-error" role="alert" hidden></p>
+
+    <div class="tk-board">
+        {% for status, label, tasks in columns %}
+        <section class="tk-column tk-column-{{ status|lower }}" aria-labelledby="tk-column-{{ status|lower }}">
+            <h3 class="pg-card-subtitle" id="tk-column-{{ status|lower }}">{{ label }}</h3>
+            <ul class="tk-list">
+                {% for task in tasks %}
+                    {% include "tasks/partials/task_card.html" %}
+                {% empty %}
+                    <li class="pg-muted">Пока нет задач.</li>
+                {% endfor %}
+            </ul>
+        </section>
+        {% endfor %}
+    </div>
+
+    {% if is_leader %}
+    <dialog class="tk-dialog" id="tk-dialog" aria-labelledby="tk-dialog-title"
+            {% if create_form.is_bound or request.GET.create == '1' %}open{% endif %}>
+        <h2 class="pg-card-title pg-card-title-flush" id="tk-dialog-title">Новая задача</h2>
+        {% url 'tasks:create' project.id as create_url %}
+        {% include "tasks/partials/task_form.html" with form=create_form action_url=create_url submit_label="Создать" creating=True %}
+    </dialog>
+    {% endif %}
+</section>

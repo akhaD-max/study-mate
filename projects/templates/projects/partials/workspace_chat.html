@@ -1,0 +1,11 @@
+<div class="pg-tab-panel" id="pg-panel-chat" role="tabpanel" aria-labelledby="pg-tab-chat"
+     tabindex="0" {% if active_tab != 'chat' %}hidden{% endif %}>
+    {% url 'chat:thread' project.id as chat_url %}
+    <section id="chat-panel" class="pg-card pg-pad ch-panel"
+             hx-get="{{ chat_url }}" hx-trigger="{% if active_tab == 'chat' %}load once, {% endif %}workspace-open"
+             hx-swap="outerHTML" hx-sync="this:drop">
+        <h2 class="pg-card-title pg-card-title-flush">Чат команды</h2>
+        <p class="ch-network-error" role="alert" hidden></p>
+        <a class="pg-back-link" href="{{ chat_url }}">Открыть чат отдельной страницей</a>
+    </section>
+</div>

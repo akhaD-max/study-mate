@@ -23,6 +23,13 @@ from .services import (
 
 def _render_board(request, project, *, create_form=None, edit_form=None, alert=None):
     is_leader = project.author_id == request.user.pk
+    if is_leader:
+        if create_form is None:
+            create_form = TaskForm(project=project)
+        assignee_field = create_form.fields["assignee"]
+        assignee_choices = tuple(choice for choice in assignee_field.choices)
+        assignee_field.choices = assignee_choices
+
     tasks_by_status = {status: [] for status in Task.Status.values}
     for task in list_project_tasks(project.pk):
         task.allowed_transitions = available_transitions(
@@ -33,9 +40,9 @@ def _render_board(request, project, *, create_form=None, edit_form=None, alert=N
                 task.edit_form = edit_form
             else:
                 task.edit_form = TaskForm(instance=task, project=project)
+            task.edit_form.auto_id = f"task-{task.pk}-%s"
+            task.edit_form.fields["assignee"].choices = assignee_choices
         tasks_by_status[task.status].append(task)
-    if is_leader and create_form is None:
-        create_form = TaskForm(project=project)
     template = (
         "tasks/partials/board.html"
         if request.headers.get("HX-Request") == "true"

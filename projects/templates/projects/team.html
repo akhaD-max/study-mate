@@ -1,10 +1,8 @@
 {% extends "workflow.html" %}
-{% load static %}
 {% block title %}{{ project.title }} — Рабочее пространство{% endblock %}
 {% block extra_head %}
 {{ block.super }}
-<link rel="stylesheet" href="{% static 'css/chat.css' %}">
-<script src="{% static 'js/chat.js' %}" defer></script>
+{% include "projects/partials/workspace_assets.html" %}
 {% endblock %}
 {% block workflow_content %}
 <section class="pg-hero pg-hero-detail" aria-labelledby="project-title">
@@ -24,9 +22,12 @@
     <span class="pg-tag">{{ team_label }}</span>
 </div>
 
+{% include "projects/partials/workspace_tabs.html" %}
+
 <div class="pg-detail-grid">
     <div class="pg-detail-main">
-        <section class="pg-card pg-pad" aria-labelledby="about-title">
+        <section class="pg-card pg-pad pg-tab-panel" id="pg-panel-info" role="tabpanel"
+                 aria-labelledby="pg-tab-info" tabindex="0" {% if active_tab != 'info' %}hidden{% endif %}>
             <div class="pg-card-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
@@ -44,48 +45,9 @@
             <p class="pg-footnote">{% if recruitment_open %}Заявки принимаются, пока открыт набор.{% else %}Набор завершён. Новые заявки не принимаются.{% endif %}</p>
         </section>
 
-        <section class="pg-card pg-pad pg-team" aria-labelledby="team-title">
-            <h2 class="pg-card-title pg-card-title-flush" id="team-title">Наша команда · {{ team_label }}</h2>
-            <div class="pg-member-list">
-                {% for person in team_roster %}
-                <article class="pg-member-row">
-                    <span class="pg-avatar" aria-hidden="true">{{ person.initials }}</span>
-                    <div class="pg-member-meta">
-                        <a class="pg-member-name" href="{% url 'profiles:detail' person.user_id %}">{{ person.full_name }}</a>
-                        <span class="pg-member-role">{{ person.role_label }}</span>
-                    </div>
-                    <a class="pg-outline-btn" href="{% url 'profiles:detail' person.user_id %}">Профиль</a>
-                </article>
-                {% empty %}
-                <p class="pg-muted">Принятых участников пока нет.</p>
-                {% endfor %}
-            </div>
-            <div class="pg-workspace-actions">
-                <a class="pg-btn pg-btn-primary" href="{% url 'chat:thread' project.id %}"
-                   hx-get="{% url 'chat:thread' project.id %}" hx-target="#chat-panel"
-                   hx-swap="outerHTML" hx-sync="#chat-panel:drop">Чат</a>
-                <button class="pg-btn-gray" type="button" disabled aria-disabled="true">Задачи</button>
-            </div>
-            <p class="pg-footnote">Состав команды доступен только руководителю и участникам проекта.</p>
-            {% if is_member %}
-            <form method="post" action="{% url 'applications:leave' project.id %}">
-                {% csrf_token %}
-                <button
-                    class="pg-leave-btn"
-                    type="submit"
-                    data-confirm="Покинуть проект? После выхода вы потеряете доступ к команде."
-                >Покинуть проект</button>
-            </form>
-            {% endif %}
-        </section>
-
-        <section id="chat-panel" class="pg-card pg-pad ch-panel"
-                 hx-get="{% url 'chat:thread' project.id %}" hx-trigger="load once" hx-swap="outerHTML">
-            <h2 class="pg-card-title pg-card-title-flush">Чат команды</h2>
-            <p class="ch-loading" role="status">Загрузка чата…</p>
-            <p class="ch-network-error" role="alert" hidden></p>
-            <a class="pg-back-link" href="{% url 'chat:thread' project.id %}">Открыть чат отдельной страницей</a>
-        </section>
+        {% include "projects/partials/workspace_members.html" %}
+        {% include "projects/partials/workspace_chat.html" %}
+        {% include "projects/partials/workspace_tasks.html" %}
 
         <div>
             <a class="pg-back-link" href="{% url 'projects:catalog' %}">← Вернуться к проектам</a>
