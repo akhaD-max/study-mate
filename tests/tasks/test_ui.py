@@ -15,11 +15,13 @@ class TaskBoardUITests(TaskTestCase):
         self.client.force_login(self.owner)
         self.hx = {"HX-Request": "true"}
 
-    def test_workspace_links_the_protected_board_from_both_pages(self):
+    def test_tasks_tab_stays_in_workspace_and_loads_the_protected_board(self):
         for route in ("projects:detail", "projects:team"):
             with self.subTest(route=route):
-                page = self.client.get(reverse(route, args=[self.project.pk]), {"tab": "tasks"})
+                workspace_url = reverse(route, args=[self.project.pk])
+                page = self.client.get(workspace_url, {"tab": "tasks"})
                 self.assertEqual(page.context["active_tab"], "tasks")
+                self.assertContains(page, f'id="pg-tab-tasks" href="{workspace_url}?tab=tasks"')
                 self.assertContains(page, f'hx-get="{self.board}"', count=1)
                 self.assertContains(page, 'id="pg-tab-chat"')
                 self.assertNotContains(page, self.task.title)
