@@ -28,6 +28,10 @@
 .tk-column-in_progress h3 { color: #2055f5; }
 .tk-column-done { border-color: #4a7c12; background: #ebf7db; }
 .tk-column-done h3 { color: #4a7c12; }
+.tk-column.is-drop-target {
+    outline: 2px dashed #2055f5;
+    outline-offset: -3px;
+}
 .tk-list {
     display: grid;
     gap: 8px;
@@ -36,6 +40,7 @@
     list-style: none;
 }
 .tk-card {
+    position: relative;
     min-width: 0;
     padding: 10px 12px;
     border: 1px solid #e2e6ee;
@@ -43,6 +48,26 @@
     background: #ffffff;
     overflow-wrap: anywhere;
 }
+.tk-card-draggable { padding-right: 38px; }
+.tk-drag-handle {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: grid;
+    width: 22px;
+    height: 24px;
+    place-items: center;
+    border-radius: 5px;
+    color: #8b95a6;
+    cursor: grab;
+    font-size: 16px;
+    line-height: 1;
+    user-select: none;
+}
+.tk-drag-handle:hover { background: #f1f3f7; color: #374151; }
+.tk-drag-handle:active { cursor: grabbing; }
+.tk-drag-handle svg { width: 16px; height: 18px; fill: currentColor; }
+.tk-card.is-dragging { opacity: .45; }
 .tk-card summary {
     border-radius: 6px;
     color: #111827;
@@ -112,6 +137,7 @@
 .tk-form-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
 .tk-network-error:not([hidden]) { margin: 0 0 12px; }
 #tk-loading:not(.htmx-request) { display: none; }
+.tk-drag-hint { margin: 0 0 14px; font-size: 12px; }
 
 @media (max-width: 680px) {
     .tk-board, .tk-dialog-grid { grid-template-columns: minmax(0, 1fr); }
