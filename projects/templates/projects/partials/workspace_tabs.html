@@ -8,8 +8,7 @@
     <a class="pg-tab" role="tab" id="pg-tab-chat" href="{{ workspace_url }}?tab=chat"
        aria-controls="pg-panel-chat" aria-selected="{% if active_tab == 'chat' %}true{% else %}false{% endif %}"
        {% if active_tab != 'chat' %}tabindex="-1"{% endif %}>Чат</a>
-    <a class="pg-tab" role="tab" id="pg-tab-tasks" href="{% url 'tasks:board' project.id %}"
-       data-workspace-url="{{ workspace_url }}?tab=tasks"
+    <a class="pg-tab" role="tab" id="pg-tab-tasks" href="{{ workspace_url }}?tab=tasks"
        aria-controls="pg-panel-tasks" aria-selected="{% if active_tab == 'tasks' %}true{% else %}false{% endif %}"
        {% if active_tab != 'tasks' %}tabindex="-1"{% endif %}>Задачи</a>
 </div>
