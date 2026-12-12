@@ -30,10 +30,26 @@ class TaskBoardUITests(TaskTestCase):
         self.assertNotContains(page, self.board)
         self.assertEqual(self.client.get(self.board, headers=self.hx).status_code, 404)
 
+    def test_drag_handle_is_limited_to_tasks_with_available_transitions(self):
+        other_task = Task.objects.create(
+            project=self.project,
+            creator=self.owner,
+            assignee=self.project.memberships.get(user=self.other_member),
+            title="Задача другого участника",
+        )
+        self.client.force_login(self.member)
+        page = self.client.get(self.board, headers=self.hx)
+        self.assertContains(page, f'id="tk-task-{self.task.id}"')
+        self.assertContains(page, f'id="tk-task-{other_task.id}"')
+        self.assertContains(page, 'class="tk-drag-handle" draggable="true"', count=1)
+
     def test_create_and_edit_forms_swap_the_board_and_show_only_allowed_actions(self):
         initial = self.client.get(self.board, headers=self.hx)
         self.assertContains(initial, 'id="tasks-panel"', count=1)
         self.assertContains(initial, "Пока нет задач.", count=2)
+        for status in Task.Status.values:
+            self.assertContains(initial, f'data-drop-status="{status}"')
+        self.assertContains(initial, 'class="tk-drag-handle" draggable="true"')
         self.assertContains(initial, 'id="id_title"', count=1)
         self.assertContains(initial, f'id="task-{self.task.id}-title"', count=1)
         self.assertContains(initial, f'hx-post="{self.edit}"')

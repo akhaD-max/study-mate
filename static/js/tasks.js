@@ -1,6 +1,85 @@
 (() => {
     const focusAfterUpdate = new WeakMap();
     const boardFor = (element) => element?.closest("#tasks-panel");
+    let draggedCard = null;
+    let draggedBoard = null;
+
+    function closestElement(target, selector) {
+        return target instanceof Element ? target.closest(selector) : null;
+    }
+
+    function transitionButton(card, status) {
+        return Array.from(card.querySelectorAll('.tk-transitions button[name="status"]'))
+            .find((button) => button.value === status);
+    }
+
+    function clearDropTargets(board) {
+        board?.querySelectorAll(".tk-column.is-drop-target").forEach((column) => {
+            column.classList.remove("is-drop-target");
+        });
+    }
+
+    function finishDrag(card = draggedCard, board = draggedBoard) {
+        card?.classList.remove("is-dragging");
+        clearDropTargets(board);
+        draggedCard = null;
+        draggedBoard = null;
+    }
+
+    document.addEventListener("dragstart", (event) => {
+        const handle = closestElement(event.target, ".tk-drag-handle");
+        if (!handle) return;
+        const card = handle.closest(".tk-card");
+        const board = boardFor(card);
+        if (!card || !board || !event.dataTransfer
+            || !card.querySelector('.tk-transitions button[name="status"]')) {
+            event.preventDefault();
+            return;
+        }
+        draggedCard = card;
+        draggedBoard = board;
+        event.dataTransfer.effectAllowed = "move";
+        event.dataTransfer.setData("text/plain", card.id);
+        card.classList.add("is-dragging");
+    });
+
+    document.addEventListener("dragover", (event) => {
+        if (!draggedCard || !draggedBoard) return;
+        const column = closestElement(event.target, ".tk-column");
+        if (!column || !draggedBoard.contains(column)) {
+            clearDropTargets(draggedBoard);
+            return;
+        }
+        event.preventDefault();
+        if (!transitionButton(draggedCard, column.dataset.dropStatus)) {
+            if (event.dataTransfer) event.dataTransfer.dropEffect = "none";
+            clearDropTargets(draggedBoard);
+            return;
+        }
+        if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
+        draggedBoard.querySelectorAll(".tk-column.is-drop-target").forEach((target) => {
+            if (target !== column) target.classList.remove("is-drop-target");
+        });
+        column.classList.add("is-drop-target");
+    });
+
+    document.addEventListener("drop", (event) => {
+        const column = closestElement(event.target, ".tk-column");
+        if (!draggedCard || !draggedBoard || !column || !draggedBoard.contains(column)) return;
+        event.preventDefault();
+        const button = transitionButton(draggedCard, column.dataset.dropStatus);
+        if (!button) {
+            clearDropTargets(draggedBoard);
+            return;
+        }
+        finishDrag();
+        button.click();
+    });
+
+    document.addEventListener("dragend", (event) => {
+        const card = closestElement(event.target, ".tk-card");
+        finishDrag(card || draggedCard, boardFor(card) || draggedBoard);
+    });
 
     function showDialog(dialog) {
         if (dialog.open) dialog.removeAttribute("open");

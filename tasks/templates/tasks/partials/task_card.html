@@ -1,5 +1,14 @@
 {% load chat_tags %}
-<li class="tk-card" id="tk-task-{{ task.id }}">
+<li class="tk-card{% if task.allowed_transitions %} tk-card-draggable{% endif %}" id="tk-task-{{ task.id }}">
+    {% if task.allowed_transitions %}
+    <span class="tk-drag-handle" draggable="true" title="Зажмите и перетащите задачу" aria-hidden="true">
+        <svg viewBox="0 0 16 18" aria-hidden="true" focusable="false">
+            <circle cx="5" cy="4" r="1.25"></circle><circle cx="11" cy="4" r="1.25"></circle>
+            <circle cx="5" cy="9" r="1.25"></circle><circle cx="11" cy="9" r="1.25"></circle>
+            <circle cx="5" cy="14" r="1.25"></circle><circle cx="11" cy="14" r="1.25"></circle>
+        </svg>
+    </span>
+    {% endif %}
     <details class="tk-card-details" {% if task.edit_form.is_bound %}open{% endif %}>
         <summary>
             <strong>{{ task.title }}</strong>

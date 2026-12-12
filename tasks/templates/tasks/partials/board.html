@@ -9,10 +9,12 @@
     </div>
     {% if alert %}<p class="notice error" role="alert">{{ alert }}</p>{% endif %}
     <p class="tk-network-error pg-field-error" role="alert" hidden></p>
+    <p class="tk-drag-hint pg-muted">Карточки с маркером можно перетащить в колонку разрешённого статуса.</p>
 
     <div class="tk-board">
         {% for status, label, tasks in columns %}
-        <section class="tk-column tk-column-{{ status|lower }}" aria-labelledby="tk-column-{{ status|lower }}">
+        <section class="tk-column tk-column-{{ status|lower }}" data-drop-status="{{ status }}"
+                 aria-labelledby="tk-column-{{ status|lower }}">
             <h3 class="pg-card-subtitle" id="tk-column-{{ status|lower }}">{{ label }}</h3>
             <ul class="tk-list">
                 {% for task in tasks %}
