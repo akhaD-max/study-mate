@@ -1,0 +1,18 @@
+.ws-card { background:#fff; border:1px solid #e0dfe9; border-radius:24px; padding:24px; }
+.ws-workspace { margin:28px 0; }
+.ws-header { display:flex; justify-content:space-between; align-items:center; gap:16px; }
+.ws-header h2,.ws-form-card h2,.ws-auto h2 { margin:0; color:#1e2332; font-size:24px; }
+.ws-tabs { display:flex; gap:8px; overflow-x:auto; border-bottom:1px solid #e8e6ef; margin:20px 0; }
+.ws-tabs a { color:#65697c; text-decoration:none; padding:10px 16px; white-space:nowrap; border-radius:5px 5px 0 0; }
+.ws-tabs a[aria-current] { color:#7224d6; background:#f0e5ff; font-weight:700; }
+.ws-board { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; }
+.ws-column { background:#f2f0f6; border-top:6px solid #686b7e; border-radius:0 0 20px 20px; padding:14px; min-height:220px; }
+.ws-column-in_progress { border-color:#7821d7; }.ws-column-done { border-color:#10866d; }
+.ws-column h3 { color:#626578; margin:0 0 14px; font-size:21px; }.ws-column-in_progress h3 { color:#7821d7; }.ws-column-done h3 { color:#10866d; }
+.ws-task { background:white; border:1px solid #dddce7; border-radius:6px; padding:10px; margin-bottom:8px; overflow-wrap:anywhere; }
+.ws-task h4 { font-size:17px; margin:0 0 4px; }.ws-task p,.ws-empty { color:#666b80; font-size:14px; margin:0; }
+.ws-task details { margin-top:8px; font-size:14px; }.ws-description { margin-top:6px; }
+.ws-move { display:flex; flex-wrap:wrap; align-items:center; gap:5px; margin-top:10px; font-size:13px; }.ws-move select { max-width:100%; }.ws-task-actions { display:flex; gap:14px; margin-top:10px; font-size:13px; }.ws-task-actions button { border:0; padding:0; background:none; color:#a43151; cursor:pointer; }
+.ws-form-page h1 { margin:24px 0 12px; }.ws-subtitle { color:#686d82; margin-bottom:30px; }
+.ws-form-grid { display:grid; grid-template-columns:1.25fr 1fr; gap:24px; }.ws-form-card h2 { margin-bottom:18px; }.ws-field { display:grid; grid-template-columns:140px minmax(0,1fr); gap:16px; margin-bottom:16px; }.ws-field label { color:#64697e; font-weight:700; }.ws-field input,.ws-field select,.ws-field textarea { box-sizing:border-box; width:100%; padding:10px; border:1px solid #d8d7e3; border-radius:4px; background:#f6f4f8; font:inherit; }.ws-field .errorlist { color:#a43151; }.ws-form-actions { text-align:right; }.ws-auto h2 { border-left:7px solid #7821d7; padding-left:12px; }.ws-auto p { line-height:1.8; margin-top:30px; }
+@media(max-width:760px) { .ws-board,.ws-form-grid { grid-template-columns:1fr; }.ws-header { align-items:flex-start; flex-wrap:wrap; }.ws-field { grid-template-columns:1fr; gap:6px; }.ws-column { min-height:100px; } }

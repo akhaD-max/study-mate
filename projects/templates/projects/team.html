@@ -4,101 +4,60 @@
 {% block extra_head %}
 {{ block.super }}
 <link rel="stylesheet" href="{% static 'css/chat.css' %}">
+<link rel="stylesheet" href="{% static 'css/workspace.css' %}">
 <script src="{% static 'js/chat.js' %}" defer></script>
 {% endblock %}
 {% block workflow_content %}
 <section class="pg-hero pg-hero-detail" aria-labelledby="project-title">
-    <div class="pg-hero-copy">
-        <h1 id="project-title">{{ project.title }}</h1>
-        <p>{{ project_description|truncatechars:150|default:project.category.name }}</p>
-    </div>
+    <div class="pg-hero-copy"><h1 id="project-title">{{ project.title }}</h1><p>{{ project_description|truncatechars:150|default:project.category.name }}</p></div>
 </section>
-
 <div class="pg-tags" aria-label="Параметры проекта">
     <span class="pg-tag">{{ project.category.name }}</span>
-    {% if recruitment_open %}
-        <span class="pg-tag pg-tag-lime">Набор открыт</span>
-    {% else %}
-        <span class="pg-tag">Набор завершён</span>
-    {% endif %}
+    <span class="pg-tag {% if recruitment_open %}pg-tag-lime{% endif %}">{% if recruitment_open %}Набор открыт{% else %}Набор завершён{% endif %}</span>
     <span class="pg-tag">{{ team_label }}</span>
 </div>
-
-<div class="pg-detail-grid">
-    <div class="pg-detail-main">
-        <section class="pg-card pg-pad" aria-labelledby="about-title">
-            <div class="pg-card-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
-                </svg>
-            </div>
-            <h2 class="pg-card-title" id="about-title">О проекте</h2>
-            {% if description_source == "erp" %}
-                <p class="pg-muted pg-erp-source">Описание получено из ERP</p>
-            {% endif %}
-            {% if project_description %}
-                <div class="pg-prose">{{ project_description|linebreaks }}</div>
-            {% else %}
-                <p class="pg-muted">Автор пока не добавил описание проекта.</p>
-            {% endif %}
-            <p class="pg-footnote">{% if recruitment_open %}Заявки принимаются, пока открыт набор.{% else %}Набор завершён. Новые заявки не принимаются.{% endif %}</p>
+<section class="ws-card ws-workspace" aria-labelledby="workspace-title">
+    <div class="ws-header"><h2 id="workspace-title">Рабочее пространство</h2>
+        {% if is_owner %}<a class="pg-btn pg-btn-primary" href="{% url 'tasks:create' project.id %}">+ Создать задачу</a>{% endif %}
+    </div>
+    <nav class="ws-tabs" aria-label="Разделы рабочего пространства">
+        <a href="?tab=about" {% if active_tab == 'about' %}aria-current="page"{% endif %}>О проекте</a>
+        <a href="?tab=members" {% if active_tab == 'members' %}aria-current="page"{% endif %}>Участники</a>
+        <a href="?tab=chat" {% if active_tab == 'chat' %}aria-current="page"{% endif %}>Чат</a>
+        <a href="?tab=tasks" {% if active_tab == 'tasks' %}aria-current="page"{% endif %}>Задачи</a>
+    </nav>
+    <div {% if active_tab != 'about' %}hidden{% endif %}>
+        <h3>О проекте</h3>
+        {% if description_source == "erp" %}<p class="pg-muted">Описание получено из ERP</p>{% endif %}
+        {% if project_description %}<div class="pg-prose">{{ project_description|linebreaks }}</div>{% else %}<p class="pg-muted">Автор пока не добавил описание проекта.</p>{% endif %}
+        <a class="pg-back-link" href="{% url 'projects:detail' project.id %}">Карточка проекта →</a>
+    </div>
+    <div {% if active_tab != 'members' %}hidden{% endif %}>
+        <h3>Наша команда · {{ team_label }}</h3>
+        <div class="pg-member-list">{% for person in team_roster %}
+            <article class="pg-member-row"><span class="pg-avatar" aria-hidden="true">{{ person.initials }}</span><div class="pg-member-meta"><a class="pg-member-name" href="{% url 'profiles:detail' person.user_id %}">{{ person.full_name }}</a><span class="pg-member-role">{{ person.role_label }}</span></div><a class="pg-outline-btn" href="{% url 'profiles:detail' person.user_id %}">Профиль</a></article>
+        {% endfor %}</div>
+        {% if is_member %}<form method="post" action="{% url 'applications:leave' project.id %}">{% csrf_token %}<button class="pg-leave-btn" type="submit" data-confirm="Покинуть проект? После выхода вы потеряете доступ к команде.">Покинуть проект</button></form>{% endif %}
+    </div>
+    <div {% if active_tab != 'chat' %}hidden{% endif %}>
+        <section id="chat-panel" class="ch-panel" {% if active_tab == 'chat' %}hx-get="{% url 'chat:thread' project.id %}" hx-trigger="load once" hx-swap="outerHTML"{% endif %}>
+            <h3>Чат команды</h3><p class="ch-loading" role="status">Загрузка чата…</p><p class="ch-network-error" role="alert" hidden></p><a class="pg-back-link" href="{% url 'chat:thread' project.id %}">Открыть чат отдельной страницей</a>
         </section>
-
-        <section class="pg-card pg-pad pg-team" aria-labelledby="team-title">
-            <h2 class="pg-card-title pg-card-title-flush" id="team-title">Наша команда · {{ team_label }}</h2>
-            <div class="pg-member-list">
-                {% for person in team_roster %}
-                <article class="pg-member-row">
-                    <span class="pg-avatar" aria-hidden="true">{{ person.initials }}</span>
-                    <div class="pg-member-meta">
-                        <a class="pg-member-name" href="{% url 'profiles:detail' person.user_id %}">{{ person.full_name }}</a>
-                        <span class="pg-member-role">{{ person.role_label }}</span>
-                    </div>
-                    <a class="pg-outline-btn" href="{% url 'profiles:detail' person.user_id %}">Профиль</a>
-                </article>
-                {% empty %}
-                <p class="pg-muted">Принятых участников пока нет.</p>
-                {% endfor %}
-            </div>
-            <div class="pg-workspace-actions">
-                <a class="pg-btn pg-btn-primary" href="{% url 'chat:thread' project.id %}"
-                   hx-get="{% url 'chat:thread' project.id %}" hx-target="#chat-panel"
-                   hx-swap="outerHTML" hx-sync="#chat-panel:drop">Чат</a>
-                <button class="pg-btn-gray" type="button" disabled aria-disabled="true">Задачи</button>
-            </div>
-            <p class="pg-footnote">Состав команды доступен только руководителю и участникам проекта.</p>
-            {% if is_member %}
-            <form method="post" action="{% url 'applications:leave' project.id %}">
-                {% csrf_token %}
-                <button
-                    class="pg-leave-btn"
-                    type="submit"
-                    data-confirm="Покинуть проект? После выхода вы потеряете доступ к команде."
-                >Покинуть проект</button>
-            </form>
-            {% endif %}
-        </section>
-
-        <section id="chat-panel" class="pg-card pg-pad ch-panel"
-                 hx-get="{% url 'chat:thread' project.id %}" hx-trigger="load once" hx-swap="outerHTML">
-            <h2 class="pg-card-title pg-card-title-flush">Чат команды</h2>
-            <p class="ch-loading" role="status">Загрузка чата…</p>
-            <p class="ch-network-error" role="alert" hidden></p>
-            <a class="pg-back-link" href="{% url 'chat:thread' project.id %}">Открыть чат отдельной страницей</a>
-        </section>
-
-        <div>
-            <a class="pg-back-link" href="{% url 'projects:catalog' %}">← Вернуться к проектам</a>
+    </div>
+    <div {% if active_tab != 'tasks' %}hidden{% endif %}>
+        <div class="ws-board">
+            {% for column in task_columns %}<section class="ws-column ws-column-{{ column.value|lower }}" aria-labelledby="column-{{ column.value }}">
+                <h3 id="column-{{ column.value }}">{{ column.label }}</h3>
+                {% for task in column.tasks %}<article class="ws-task">
+                    <h4>{{ task.title }}</h4>
+                    <p>{% if task.assignee %}{{ task.assignee.user.get_full_name|default:task.assignee.user.email }}{% else %}Не назначен{% endif %}{% if task.due_date %} · {{ task.due_date|date:"j E Y" }}{% endif %}</p>
+                    {% if task.description %}<details><summary>Описание</summary><div class="ws-description">{{ task.description|linebreaksbr }}</div></details>{% endif %}
+                    {% if task.can_move %}<form class="ws-move" method="post" action="{% url 'tasks:move' project.id task.id %}">{% csrf_token %}<label for="status-{{ task.id }}">Переместить</label><select id="status-{{ task.id }}" name="status">{% for value, label in task_statuses %}<option value="{{ value }}" {% if task.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select><button type="submit">Перенести</button></form>{% endif %}
+                    {% if is_owner %}<div class="ws-task-actions"><a href="{% url 'tasks:edit' project.id task.id %}">Редактировать</a><form method="post" action="{% url 'tasks:delete' project.id task.id %}">{% csrf_token %}<button type="submit" onclick="return confirm('Удалить задачу?')">Удалить</button></form></div>{% endif %}
+                </article>{% empty %}<p class="ws-empty">Задач пока нет</p>{% endfor %}
+            </section>{% endfor %}
         </div>
     </div>
-
-    <aside aria-label="Карточка проекта">
-        <div class="pg-apply-card pg-owner">
-            <p class="pg-eyebrow-dark">РАБОЧЕЕ ПРОСТРАНСТВО</p>
-            <h2 class="pg-apply-title">{{ project.title }}</h2>
-            <p class="pg-apply-sub">{{ project_description|truncatechars:120|default:"Описание пока не добавлено." }}</p>
-            <a class="pg-btn pg-btn-primary pg-btn-block" href="{% url 'projects:detail' project.id %}">Карточка проекта</a>
-        </div>
-    </aside>
-</div>
+</section>
+<p><a class="pg-back-link" href="{% url 'projects:catalog' %}">← Вернуться к проектам</a></p>
 {% endblock %}

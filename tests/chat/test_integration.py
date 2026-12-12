@@ -30,7 +30,7 @@ class ChatIntegrationTests(TestCase):
         self.member_client.force_login(self.member)
 
     def test_workspace_loads_chat_and_preserves_a_plain_link(self):
-        response = self.client.get(self.team)
+        response = self.client.get(self.team, {"tab": "chat"})
         self.assertContains(response, f'href="{self.thread}"')
         self.assertContains(response, f'hx-get="{self.thread}"')
         self.assertContains(response, 'id="chat-panel"', count=1)

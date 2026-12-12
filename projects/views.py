@@ -15,6 +15,7 @@ from django.views.decorators.vary import vary_on_headers
 from applications.forms import ApplicationForm
 from applications.models import Application
 from applications.services import application_block_reason
+from tasks.models import Task
 
 from .erp.services import resolve_project_description
 from .forms import (
@@ -400,4 +401,17 @@ def team(request, project_id):
         + plural_ru(team_count, "участник", "участника", "участников"),
         "free_places_total": sum(role.free_places for role in open_roles),
     })
+    active_tab = request.GET.get("tab", "about")
+    if active_tab not in {"about", "members", "chat", "tasks"}:
+        active_tab = "about"
+    tasks = project.tasks.select_related("assignee__user")
+    columns = []
+    for value, label in Task.Status.choices:
+        column_tasks = [task for task in tasks if task.status == value]
+        for task in column_tasks:
+            task.can_move = context["is_owner"] or (
+                task.assignee_id and task.assignee.user_id == request.user.pk
+            )
+        columns.append({"value": value, "label": label, "tasks": column_tasks})
+    context.update({"active_tab": active_tab, "task_columns": columns, "task_statuses": Task.Status.choices})
     return render(request, "projects/team.html", context)

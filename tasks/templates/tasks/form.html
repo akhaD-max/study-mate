@@ -1,0 +1,24 @@
+{% extends "workflow.html" %}
+{% load static %}
+{% block title %}{% if task %}Редактирование задачи{% else %}Создание задачи{% endif %}{% endblock %}
+{% block extra_head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/workspace.css' %}">{% endblock %}
+{% block workflow_content %}
+<div class="ws-form-page">
+    <a class="pg-back-link" href="{% url 'projects:team' project.id %}?tab=tasks">← К доске задач</a>
+    <h1>{% if task %}Редактирование задачи{% else %}Форма создания задачи{% endif %}</h1>
+    <p class="ws-subtitle">Минимальный набор полей, без сложных настроек.</p>
+    <div class="ws-form-grid">
+        <section class="ws-card ws-form-card">
+            <h2>{% if task %}Редактировать задачу{% else %}Новая задача{% endif %}</h2>
+            <form method="post">{% csrf_token %}
+                {{ form.non_field_errors }}
+                {% for field in form %}
+                <div class="ws-field"><label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} *{% endif %}</label><div>{{ field }}{{ field.errors }}</div></div>
+                {% endfor %}
+                <div class="ws-form-actions"><button class="pg-btn pg-btn-primary" type="submit">{% if task %}Сохранить{% else %}Создать{% endif %}</button></div>
+            </form>
+        </section>
+        <aside class="ws-card ws-auto"><h2>Автоматически</h2><p>Статус: {% if task %}{{ task.get_status_display }}{% else %}«К выполнению»{% endif %}.<br>Автор: руководитель проекта.<br>Проект: {{ project.title }}.<br>Дата создания: время сервера.</p></aside>
+    </div>
+</div>
+{% endblock %}

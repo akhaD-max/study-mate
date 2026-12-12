@@ -80,7 +80,8 @@ class TeamSpaceTests(TestCase):
         self.assertContains(response, "Карточка проекта")
         self.assertContains(response, "Чат")
         self.assertContains(response, "Задачи")
-        self.assertContains(response, "pg-btn-gray")
+        self.assertContains(response, 'href="?tab=tasks"')
+        self.assertNotContains(response, "pg-btn-gray")
         # Статистика мест/ролей убрана с рабочего пространства.
         self.assertNotContains(response, "Свободных мест")
         self.assertNotContains(response, "Ролей в наборе")
