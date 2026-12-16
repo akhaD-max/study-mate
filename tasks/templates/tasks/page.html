@@ -1,0 +1,15 @@
+{% extends "workflow.html" %}
+{% block title %}Задачи · {{ project.title }} — StudyMate{% endblock %}
+{% block extra_head %}
+{{ block.super }}
+{% include "tasks/partials/assets.html" %}
+{% endblock %}
+{% block workflow_content %}
+<section class="pg-hero pg-hero-detail" aria-labelledby="tk-project-title">
+    <div class="pg-hero-copy">
+        <h1 id="tk-project-title">{{ project.title }}</h1>
+    </div>
+</section>
+{% include "tasks/partials/board.html" %}
+<p><a class="pg-back-link" href="{% url 'projects:team' project.id %}?tab=tasks">← Рабочее пространство</a></p>
+{% endblock %}

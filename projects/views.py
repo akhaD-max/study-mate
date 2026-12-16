@@ -110,6 +110,9 @@ def detail_context(user, project_id, form=None):
         "recruitment_open": project.status == Project.Status.OPEN and bool(available_roles),
         "is_owner": project.author_id == user.pk,
         "is_member": any(member.user_id == user.pk for member in members),
+        "workspace_url": reverse("projects:detail", args=[project_id]) if team_roster else "",
+        "workspace_page": "detail",
+        "active_tab": "info",
     }
 
 
@@ -370,10 +373,18 @@ def mine(request):
     })
 
 
+def _active_workspace_tab(request):
+    tab = request.GET.get("tab", "info")
+    return tab if tab in {"info", "team", "chat", "tasks"} else "info"
+
+
 @login_required
 @require_GET
 def detail(request, project_id):
-    return render(request, "projects/detail.html", detail_context(request.user, project_id))
+    context = detail_context(request.user, project_id)
+    if context["workspace_url"]:
+        context["active_tab"] = _active_workspace_tab(request)
+    return render(request, "projects/detail.html", context)
 
 
 @never_cache
@@ -399,5 +410,8 @@ def team(request, project_id):
         "team_label": f"{team_count} "
         + plural_ru(team_count, "участник", "участника", "участников"),
         "free_places_total": sum(role.free_places for role in open_roles),
+        "workspace_url": reverse("projects:team", args=[project_id]),
+        "workspace_page": "team",
+        "active_tab": _active_workspace_tab(request),
     })
     return render(request, "projects/team.html", context)
