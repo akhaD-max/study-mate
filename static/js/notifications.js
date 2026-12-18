@@ -5,7 +5,6 @@
     const types = {
         task_assigned: ["Задача", "К задаче"],
         application_submitted: ["Новая заявка", "К входящим заявкам"],
-        invitation_received: ["Приглашение", "К приглашению"],
         application_decided: ["Решение по заявке", "К моим заявкам"],
     };
     const date = new Intl.DateTimeFormat("ru-RU", { dateStyle: "medium", timeStyle: "short" });

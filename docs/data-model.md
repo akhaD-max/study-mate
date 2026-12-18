@@ -147,7 +147,7 @@ class Application(models.Model):
 | `projects.category`, `deadline`, `complexity`, `stages` | Backlog, не нужны для сценария |
 | `project_roles.count` | `capacity` + `is_open` + подсчёт по `Membership` |
 | `applications` без `role_id` | Добавили `role FK` с проверкой принадлежности |
-| `invitations`, `attachments`, `comments`, `notifications`, `views`, `skills` | Backlog, единый справочник навыков — позже |
+| `attachments`, `comments`, `notifications`, `views`, `skills` | Backlog, единый справочник навыков — позже |
 
 ## Миграции
 

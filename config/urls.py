@@ -24,6 +24,7 @@ urlpatterns = [
     path("projects/", include("projects.urls")),
     path("chat/", include("chat.urls")),
     path("tasks/", include("tasks.urls")),
+    path("", include("notifications.urls")),
     path("", include("applications.urls")),
     path("", include("main.urls")),
 ]

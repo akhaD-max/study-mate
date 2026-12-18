@@ -11,7 +11,6 @@ class Notification(models.Model):
     class Type(models.TextChoices):
         TASK_ASSIGNED = "task_assigned", "Задача назначена"
         APPLICATION_SUBMITTED = "application_submitted", "Поступила заявка"
-        INVITATION_RECEIVED = "invitation_received", "Приглашение получено"
         APPLICATION_DECIDED = "application_decided", "Заявка рассмотрена"
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
@@ -47,7 +46,6 @@ class Notification(models.Model):
                     type__in=[
                         "task_assigned",
                         "application_submitted",
-                        "invitation_received",
                         "application_decided",
                     ],
                 ),
