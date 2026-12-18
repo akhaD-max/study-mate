@@ -2,6 +2,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.http import Http404
 
+from notifications.services import notify_assignment
 from projects.models import Project
 from projects.selectors import get_team_project
 
@@ -75,9 +76,11 @@ def create_task(*, user, project_id, data) -> Task:
         raise PermissionDenied(CREATE_DENIED)
     form = TaskForm(data, project=project)
     _validate_form(form)
-    return Task.objects.create(
+    task = Task.objects.create(
         project=project, creator=user, status=Status.TODO, **form.cleaned_data,
     )
+    notify_assignment(task, previous_user_id=None)
+    return task
 
 
 @transaction.atomic
@@ -86,9 +89,13 @@ def update_task(*, user, project_id, task_id, data) -> Task:
     task = get_project_task(project_id=project.pk, task_id=task_id, for_update=True)
     if project.author_id != user.pk:
         raise PermissionDenied(EDIT_DENIED)
+    task.project = project
+    previous_user_id = task.assignee.user_id if task.assignee_id else None
     form = TaskForm(data, instance=task, project=project)
     _validate_form(form)
-    return form.save()
+    task = form.save()
+    notify_assignment(task, previous_user_id=previous_user_id)
+    return task
 
 
 @transaction.atomic
