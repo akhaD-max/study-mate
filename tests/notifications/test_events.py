@@ -106,7 +106,11 @@ class EventTests(TaskTestCase):
         self.assertEqual(notice.message, "Поступила новая заявка в проект.")
         self.client.force_login(self.owner)
         item = self.client.get("/notifications").json()["items"][0]
-        self.assertEqual(item["targetUrl"], f"/projects/{self.other_project.pk}/applications/")
+        self.assertEqual(
+            item["targetUrl"],
+            f"/projects/{self.other_project.pk}/applications/?status=all#application-{app.pk}",
+        )
+        self.assertContains(self.client.get(item["targetUrl"]), f'id="application-{app.pk}"')
         withdraw_application(user=self.outsider, application_id=app.pk)
         hidden, = self.client.get("/notifications").json()["items"]
         self.assertIsNone(hidden["projectTitle"])
@@ -124,7 +128,8 @@ class EventTests(TaskTestCase):
             self.assertEqual(notice.message, message)
             self.client.force_login(self.outsider)
             item = self.client.get("/notifications").json()["items"][0]
-            self.assertEqual(item["targetUrl"], "/applications/")
+            self.assertEqual(item["targetUrl"], f"/applications/?status=all#application-{app.pk}")
+            self.assertContains(self.client.get(item["targetUrl"]), f'id="application-{app.pk}"')
 
     def test_write_failure_rolls_back_business_changes(self):
         with patch.object(Notification.objects, "create", side_effect=IntegrityError):
@@ -144,6 +149,28 @@ class EventTests(TaskTestCase):
         self.assertEqual(app.status, "pending")
         self.assertFalse(ProjectMember.objects.filter(user=self.outsider).exists())
         self.assertEqual(Notification.objects.count(), 1)
+
+    def test_assignment_update_failure_and_outer_rollback(self):
+        from django.db import transaction
+
+        previous_title = self.task.title
+        with (
+            patch.object(Notification.objects, "create", side_effect=IntegrityError),
+            self.assertRaises(IntegrityError),
+        ):
+            update_task(
+                user=self.owner, project_id=self.project.pk, task_id=self.task.pk,
+                data={"title": "Изменено", "assignee": self.project.memberships.get(user=self.other_member).pk},
+            )
+        self.task.refresh_from_db()
+        self.assertEqual(self.task.assignee_id, self.membership.pk)
+        self.assertEqual(self.task.title, previous_title)
+        self.assertFalse(Notification.objects.exists())
+        with self.assertRaises(RuntimeError), transaction.atomic():
+            self.assign(self.membership)
+            raise RuntimeError("Rollback outer transaction")
+        self.assertFalse(Notification.objects.exists())
+        self.assertFalse(Task.objects.filter(title="Проверка").exists())
 
     def test_isolation_and_idempotent_patch(self):
         task = self.assign(self.membership)
@@ -278,3 +305,28 @@ class ConcurrentNotificationTests(TransactionTestCase):
         expected = {"id": str(notice.pk), "readAt": timestamp(notice.read_at)}
         self.assertEqual(results, [(200, expected)] * 2)
         self.assertEqual(clients[0].get("/notifications").json()["unreadCount"], 0)
+
+
+    def test_concurrent_accept_against_reject(self):
+        app = submit_application(user=self.user, project_id=self.project.pk, role_id=self.role.pk)
+        start = Barrier(2, timeout=10)
+
+        def decide(accept):
+            try:
+                start.wait()
+                try:
+                    review_application(user=self.owner, application_id=app.pk, accept=accept)
+                    return True
+                except ValidationError:
+                    return False
+            finally:
+                connections.close_all()
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            outcomes = list(pool.map(decide, [True, False]))
+        self.assertEqual(sum(outcomes), 1)
+        app.refresh_from_db()
+        notice = Notification.objects.get(recipient=self.user, target_id=app.pk)
+        accepted = app.status == Application.Status.ACCEPTED
+        self.assertEqual(notice.message, "Ваша заявка принята." if accepted else "Ваша заявка отклонена.")
+        self.assertEqual(ProjectMember.objects.filter(user=self.user).exists(), accepted)

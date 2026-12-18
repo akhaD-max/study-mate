@@ -5,7 +5,7 @@ from .models import Notification
 
 
 def notification_page(*, user, cursor):
-    own = Notification.objects.filter(recipient=user)
+    own = Notification.objects.filter(recipient=user, type__in=Notification.Type.values)
     unread_count = own.filter(read_at__isnull=True).count()
     if cursor:
         created_at, identifier = cursor

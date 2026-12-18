@@ -38,7 +38,9 @@ def target_urls(*, user, items):
         if user.pk == author_id:
             urls[APPLICATION_SUBMITTED, project_id, application_id] = reverse(
                 "applications:incoming", kwargs={"project_id": project_id},
-            )
+            ) + f"?status=all#application-{application_id}"
         if user.pk == applicant_id:
-            urls[APPLICATION_DECIDED, project_id, application_id] = reverse("applications:mine")
+            urls[APPLICATION_DECIDED, project_id, application_id] = (
+                reverse("applications:mine") + f"?status=all#application-{application_id}"
+            )
     return urls

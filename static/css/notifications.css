@@ -166,3 +166,7 @@ body:has(dialog.nt-center[open]) { overflow: hidden; }
     .nt-heading { padding: 12px 16px; }
     .nt-center .nt-summary { padding-inline: 16px 38px; }
 }
+
+.nt-all { color: var(--nt-blue); font-size: 13px; margin-left: auto; }
+section.nt-page { width: 100%; max-width: none; max-height: none; margin: 0; }
+section.nt-page .nt-body { max-height: none; overflow: visible; }

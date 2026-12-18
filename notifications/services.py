@@ -19,6 +19,6 @@ def notify_application(application, *, previous_status):
 
 @transaction.atomic
 def mark_read(*, user, notification_id):
-    own = Notification.objects.filter(pk=notification_id, recipient=user)
+    own = Notification.objects.filter(pk=notification_id, recipient=user, type__in=Notification.Type.values)
     own.filter(read_at__isnull=True).update(read_at=timezone.now())
     return own.values_list("read_at", flat=True).first()

@@ -31,7 +31,7 @@
     </nav>
 
     {% for application in applications %}
-    <article class="in-card" data-status="{{ application.status }}">
+    <article id="application-{{ application.id }}" tabindex="-1" class="in-card" data-status="{{ application.status }}">
         <div class="in-card-main">
             <div class="in-card-heading">
                 <h2><a href="{% url 'profiles:detail' application.user_id %}">{{ application.user.get_full_name }}</a></h2>

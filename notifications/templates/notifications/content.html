@@ -1,8 +1,9 @@
 <div class="nt-heading">
     {% if standalone %}
-        <h1 id="nt-title" tabindex="-1">Уведомления</h1>
+        <h2 id="nt-title" tabindex="-1">Все уведомления</h2>
     {% else %}
         <h2 id="nt-title">Уведомления</h2>
+        <a class="nt-all" href="{% url 'notifications:center' %}">Открыть страницу</a>
         <button class="nt-close" type="button" aria-label="Закрыть уведомления" autofocus>×</button>
     {% endif %}
 </div>

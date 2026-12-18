@@ -696,3 +696,6 @@
     .pg-arrow-link:hover svg { transform: none; }
     .pg-chip, .pg-row, .pg-btn, .pg-role-option { transition: none; }
 }
+
+/* Direct links from the notification center. */
+[id^="application-"]:target { outline: 3px solid #1648ff; outline-offset: 4px; scroll-margin-top: 24px; }

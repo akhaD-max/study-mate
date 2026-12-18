@@ -1,8 +1,8 @@
 {% url 'notifications:list' as list_url %}
 {% url 'notifications:read' '00000000-0000-0000-0000-000000000000' as read_url %}
 <div class="nt-entry" hx-history="false" data-notifications
-     data-list-url="{{ list_url|default:'/notifications' }}"
-     data-read-url="{{ read_url|default:'/notifications/00000000-0000-0000-0000-000000000000/read' }}"
+     data-list-url="{{ list_url }}"
+     data-read-url="{{ read_url }}"
      data-logout-url="{% url 'accounts:logout' %}" data-csrf="{{ csrf_token }}">
     <button class="nt-trigger" type="button" aria-controls="nt-center" title="Уведомления"
             {% if request.resolver_match.view_name != 'notifications:center' %}aria-haspopup="dialog"{% endif %}>

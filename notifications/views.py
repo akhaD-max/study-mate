@@ -1,5 +1,9 @@
+from django.contrib.auth.decorators import login_required
 from django.core.exceptions import SuspiciousOperation
 from django.db import connection, transaction
+from django.shortcuts import render
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_GET
 
 from .api import (
     api_error,
@@ -40,3 +44,10 @@ def read(request, id):
 
 def invalid(request):
     return api_error(404)
+
+
+@never_cache
+@login_required
+@require_GET
+def center(request):
+    return render(request, "notifications/center.html")

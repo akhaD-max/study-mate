@@ -76,7 +76,7 @@ class NotificationModelTests(TestCase):
         stored.save()
         self.assertEqual(Notification.objects.filter(read_at__isnull=True).count(), 1)
 
-    def test_type_choices_match_supported_events(self):
+    def test_type_choices_match_contract_matrix(self):
         self.assertEqual(
             Notification.Type.choices,
             [

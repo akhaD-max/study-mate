@@ -78,3 +78,19 @@ class NotificationNavigationTests(TestCase):
         self.assertContains(
             response, 'data-read-url="/prefix/00000000-0000-0000-0000-000000000000/read"',
         )
+
+
+    def test_real_center_requires_login_and_renders_one_panel(self):
+        url = reverse("notifications:center")
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/accounts/login/", response.url)
+        self.client.force_login(self.owner)
+        response = self.client.get(url)
+        self.assertContains(response, 'id="nt-center"', count=1)
+        self.assertContains(response, 'notifications.js', count=1)
+        self.assertContains(response, 'class="pg-hero')
+        self.assertNotContains(response, '<dialog')
+        self.assertNotContains(response, 'Приглашение')
+        self.assertIn("no-store", response["Cache-Control"])
+        self.assertEqual(self.client.post(url).status_code, 405)

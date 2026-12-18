@@ -1,5 +1,5 @@
+# ruff: noqa: RUF012
 from django.db import migrations, models
-
 
 SUPPORTED_TYPES = ["task_assigned", "application_submitted", "application_decided"]
 

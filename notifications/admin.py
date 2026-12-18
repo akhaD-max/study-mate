@@ -10,3 +10,6 @@ class NotificationAdmin(admin.ModelAdmin):
     search_fields = ("recipient__email", "project__title")
     readonly_fields = ("target_id", "created_at", "read_at")
     list_select_related = ("recipient", "project")
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).filter(type__in=Notification.Type.values)

@@ -179,7 +179,8 @@ function teamSpace(parent, mode) {
     const empty = element(members,'div',null,'team-empty-state');
     element(empty,'div','+','team-empty-mark').setAttribute('aria-hidden','true');
     element(empty,'h3','Пока никто не присоединился');
-    element(empty,'p','Кроме руководителя, в команде пока нет участников. Дождись первых заявок.');
+    element(empty,'p','Кроме руководителя, в команде пока нет участников. Новые отклики появятся во входящих заявках.');
+    link(empty,'Входящие заявки','incoming','button primary');
   }
   const positions = element(columns,'section',null,'team-positions');
   const positionHeader = element(positions,'div',null,'team-section-head');
