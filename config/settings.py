@@ -63,6 +63,7 @@ INSTALLED_APPS = [
     'main',
     'accounts',
     'projects',
+    'notifications',
     'applications',
     'chat',
     'tasks',
