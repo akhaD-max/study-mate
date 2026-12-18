@@ -46,8 +46,6 @@ class Notification(models.Model):
                     type__in=[
                         "task_assigned",
                         "application_submitted",
-                        # Legacy storage only: excluded from API and admin.
-                        "invitation_received",
                         "application_decided",
                     ],
                 ),

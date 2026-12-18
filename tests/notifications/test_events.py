@@ -220,10 +220,7 @@ class EventTests(TaskTestCase):
         self.assertEqual(self.client.get("/notifications").json()["unreadCount"], 50)
 
     def test_unavailable_targets_hide_project_and_url(self):
-        # Legacy-события вне объёма не попадают в выдачу и счётчик.
-        for kind, target in (
-            ("invitation_received", uuid4()), ("task_assigned", self.task.pk),
-        ):
+        for kind, target in (("task_assigned", self.task.pk),):
             Notification.objects.create(
                 project=self.other_project, recipient=self.member, type=kind,
                 target_id=target, message="Событие проекта.",
@@ -231,9 +228,6 @@ class EventTests(TaskTestCase):
         self.client.force_login(self.member)
         data = self.client.get("/notifications").json()
         self.assertEqual(data["unreadCount"], 1)
-        legacy = Notification.objects.get(type="invitation_received")
-        self.assertEqual(self.client.patch(f"/notifications/{legacy.pk}/read").status_code, 404)
-        self.assertEqual(len(data["items"]), 1)
         for item in data["items"]:
             self.assertIsNone(item["projectTitle"])
             self.assertIsNone(item["targetUrl"])
