@@ -73,10 +73,13 @@ INSTALLED_APPS = [
 AUTH_USER_MODEL = 'accounts.User'
 LOGIN_URL = 'accounts:login'
 
+CSRF_FAILURE_VIEW = 'notifications.middleware.csrf_failure'
+
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
+    'notifications.middleware.NotificationApiMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'accounts.middleware.ValidateUserSessionMiddleware',
