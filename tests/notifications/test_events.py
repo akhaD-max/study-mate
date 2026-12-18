@@ -193,17 +193,14 @@ class EventTests(TaskTestCase):
         self.assertEqual(self.client.get("/notifications").json()["unreadCount"], 50)
 
     def test_unavailable_targets_hide_project_and_url(self):
-        # Только сериализация. Сервиса отправки приглашений пока нет.
-        for kind, target in (
-            ("invitation_received", uuid4()), ("task_assigned", self.task.pk),
-        ):
+        for kind, target in (("task_assigned", self.task.pk),):
             Notification.objects.create(
                 project=self.other_project, recipient=self.member, type=kind,
                 target_id=target, message="Событие проекта.",
             )
         self.client.force_login(self.member)
         data = self.client.get("/notifications").json()
-        self.assertEqual(data["unreadCount"], 2)
+        self.assertEqual(data["unreadCount"], 1)
         for item in data["items"]:
             self.assertIsNone(item["projectTitle"])
             self.assertIsNone(item["targetUrl"])

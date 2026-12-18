@@ -1,0 +1,37 @@
+<div class="nt-heading">
+    {% if standalone %}
+        <h1 id="nt-title" tabindex="-1">Уведомления</h1>
+    {% else %}
+        <h2 id="nt-title">Уведомления</h2>
+        <button class="nt-close" type="button" aria-label="Закрыть уведомления" autofocus>×</button>
+    {% endif %}
+</div>
+<div class="nt-body">
+    <p class="nt-status" role="status">Загружаем уведомления…</p>
+    <button type="button" class="nt-action nt-retry" hidden>Повторить загрузку</button>
+    <a class="nt-action nt-login" href="{% url 'accounts:login' %}?next={{ request.get_full_path|urlencode }}" hidden>Войти</a>
+    <ol class="nt-list" aria-label="Уведомления по времени получения"></ol>
+    <button type="button" class="nt-action nt-more" hidden>Показать ещё</button>
+</div>
+<template class="nt-template">
+    <li class="nt-item">
+        <button type="button" class="nt-summary" aria-expanded="false">
+            <span class="nt-meta">
+                <span class="nt-type"></span>
+                <span class="nt-state"></span>
+            </span>
+            <strong class="nt-project"></strong>
+            <span class="nt-message"></span>
+            <time></time>
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor"
+                 stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg>
+        </button>
+        <div class="nt-detail" hidden>
+            <p class="nt-result" role="status"></p>
+            <button type="button" class="nt-action nt-repeat" hidden>Повторить отметку</button>
+            <button type="button" class="nt-action nt-reload" hidden>Обновить страницу</button>
+            <a class="nt-action nt-target" hidden></a>
+            <span class="nt-unavailable" hidden>Объект недоступен</span>
+        </div>
+    </li>
+</template>
