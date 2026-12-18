@@ -7,6 +7,7 @@
                 <a href="{% url 'projects:mine' %}">Мои проекты</a>
                 <a href="{% url 'applications:mine' %}">Мои заявки</a>
                 <a class="catalog-login" href="{% url 'projects:create' %}">Создать проект</a>
+                {% include "notifications/entry.html" %}
                 <details class="catalog-user-menu" data-user-menu>
                     <summary class="catalog-user" aria-haspopup="menu" aria-label="Меню пользователя: {{ user.get_full_name }}">
                         <span aria-hidden="true">{{ user.get_short_name|slice:":1"|upper }}</span>

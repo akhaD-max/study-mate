@@ -1,0 +1,7 @@
+{% extends "workflow.html" %}
+{% block title %}Уведомления — StudyMate{% endblock %}
+{% block workflow_content %}
+    <section id="nt-center" class="nt-center" aria-labelledby="nt-title" hx-history="false">
+        {% include "notifications/content.html" with standalone=True %}
+    </section>
+{% endblock %}
