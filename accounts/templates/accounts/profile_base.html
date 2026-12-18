@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="{% static 'css/profile.css' %}">
     <script src="{% static 'js/header-menu.js' %}" defer></script>
     {% block extra_head %}{% endblock %}
+    {% if user.is_authenticated %}{% include "notifications/assets.html" %}{% endif %}
 </head>
 <body class="catalog-shell profile-page">
     {% include "projects/partials/header.html" %}

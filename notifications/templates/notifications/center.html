@@ -1,0 +1,13 @@
+{% extends "workflow.html" %}
+{% block title %}Уведомления — StudyMate{% endblock %}
+{% block workflow_content %}
+<section class="pg-hero pg-hero-grid-a" aria-labelledby="notifications-title">
+    <div class="pg-hero-copy">
+        <h1 id="notifications-title">Уведомления</h1>
+        <p>Назначения задач, новые заявки и решения авторов проектов.</p>
+    </div>
+</section>
+<section id="nt-center" class="nt-center nt-page pg-card" aria-labelledby="nt-title" hx-history="false">
+    {% include "notifications/content.html" with standalone=True %}
+</section>
+{% endblock %}

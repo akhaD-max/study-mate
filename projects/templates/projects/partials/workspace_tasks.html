@@ -1,0 +1,12 @@
+<div class="pg-tab-panel" id="pg-panel-tasks" role="tabpanel" aria-labelledby="pg-tab-tasks"
+     tabindex="0" {% if active_tab != 'tasks' %}hidden{% endif %}>
+    {% url 'tasks:board' project.id as board_url %}
+    <section class="pg-card pg-pad" id="tasks-panel"
+             hx-get="{{ board_url }}" hx-trigger="{% if active_tab == 'tasks' %}load once, {% endif %}workspace-open"
+             hx-target="#tasks-panel" hx-swap="outerHTML" hx-sync="#tasks-panel:drop" hx-indicator="#tk-loading">
+        <h2 class="pg-card-title pg-card-title-flush">Доска задач</h2>
+        <p id="tk-loading" class="htmx-indicator pg-muted" role="status">Загрузка задач…</p>
+        <p class="tk-network-error pg-field-error" role="alert" hidden></p>
+        <a class="pg-back-link" href="{{ board_url }}">Открыть доску отдельной страницей</a>
+    </section>
+</div>

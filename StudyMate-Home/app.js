@@ -2,13 +2,13 @@
 const routes = new Map(screens.map(screen => [screen[0], screen]));
 const byId = id => document.getElementById(id);
 const auth = new Set(['home','login','loginError','register','registerError','reset','resetSent','newPassword','google']);
-const forms = new Set(['login','loginError','register','registerError','reset','newPassword','editProfile','profileError','catalog','create','createError','editProject','apply','applyError','invite','comments']);
+const forms = new Set(['login','loginError','register','registerError','reset','newPassword','editProfile','profileError','catalog','create','createError','editProject','apply','applyError','comments']);
 const errorRoute = {login:'loginError',register:'registerError',editProfile:'profileError',create:'createError',apply:'applyError'};
 const navItems = [['Проекты','catalog'],['Профиль','profile'],['Заявки','applications'],['Мои проекты','mine'],['Уведомления','notifications'],['Состояния','states'],['Выход','logout']];
 const catalogRoutes = new Set(['catalog','results','empty','error']);
 const teamRoutes = new Set(['team','teamEmpty','teamFull','teamNoAccess']);
 const projectRoutes = new Set(['project','owner','mine','team','teamEmpty','teamFull','teamNoAccess','comments']);
-const applicationRoutes = new Set(['applications','incoming','candidate','candidateFull','candidateZero','candidateNone','candidateError','invites','notifications','read']);
+const applicationRoutes = new Set(['applications','incoming','candidate','candidateFull','candidateZero','candidateNone','candidateError','notifications','read']);
 const confirmations = new Set(['delete','reject','close','remove','logout','accepted','rejected','removed','closed','sent','commentSent']);
 const layouts = {
   catalog:['Поиск по кампусу','Уточни направление, навыки или статус набора.',[['Мои проекты','mine'],['Создать проект','create']]],
@@ -179,8 +179,8 @@ function teamSpace(parent, mode) {
     const empty = element(members,'div',null,'team-empty-state');
     element(empty,'div','+','team-empty-mark').setAttribute('aria-hidden','true');
     element(empty,'h3','Пока никто не присоединился');
-    element(empty,'p','Кроме руководителя, в команде пока нет участников. Пригласи первых ребят или дождись заявок.');
-    link(empty,'Пригласить участника','invite','button primary');
+    element(empty,'p','Кроме руководителя, в команде пока нет участников. Новые отклики появятся во входящих заявках.');
+    link(empty,'Входящие заявки','incoming','button primary');
   }
   const positions = element(columns,'section',null,'team-positions');
   const positionHeader = element(positions,'div',null,'team-section-head');
@@ -242,7 +242,7 @@ function render(focusTitle=false) {
   const heading = byId('title');
   heading.classList.remove('pixel-heading');
   heading.removeAttribute('aria-label');
-  if (['catalog','applications','notifications','mine','invites','create','profile'].includes(id)) pixelHeading(heading);
+  if (['catalog','applications','notifications','mine','create','profile'].includes(id)) pixelHeading(heading);
   const layout=layoutFor(id);
   document.body.dataset.layout=layout;
   const sectionNames={auth:'Аккаунт',catalog:'Кампус / Каталог',project:'Проекты / Команда',team:'Проекты / Команда',teamNoAccess:'Проекты / Команда',applications:'Активность',profile:'Личный кабинет',editor:'Редактирование',states:'Компоненты',confirmation:'Подтверждение'};

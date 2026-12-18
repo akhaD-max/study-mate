@@ -26,7 +26,7 @@
 
     <div class="pg-rows">
         {% for application in applications %}
-        <article class="pg-row">
+        <article id="application-{{ application.id }}" tabindex="-1" class="pg-row">
             <div class="pg-row-info">
                 <h2><a href="{% url 'projects:detail' application.project.id %}">{{ application.project.title }}</a></h2>
                 <div class="pg-row-role">{{ application.role.name }}</div>

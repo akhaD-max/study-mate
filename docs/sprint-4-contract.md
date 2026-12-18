@@ -20,7 +20,7 @@
 
 ## Отложили в backlog
 
-Полный перенос вспомогательных таблиц не делаем: `invitations`, `attachments`, `skill_catalog`, `project_skills`, `comments` (дерево вопросов), `notifications` (суточная сводка), `views/IP-locks`, `OAuth accounts`, полная история статусов проекта (`in_progress/completed` модалки), soft-delete. Перенесем позже отдельными задачами.
+Полный перенос вспомогательных таблиц не делаем: `attachments`, `skill_catalog`, `project_skills`, `comments` (дерево вопросов), `notifications` (суточная сводка), `views/IP-locks`, `OAuth accounts`, полная история статусов проекта (`in_progress/completed` модалки), soft-delete. Перенесем позже отдельными задачами.
 
 ## Минимальные HTTP-операции (выбрали HTML + HTMX, без DRF)
 

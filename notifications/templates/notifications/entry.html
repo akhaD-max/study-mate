@@ -1,0 +1,27 @@
+{% url 'notifications:list' as list_url %}
+{% url 'notifications:read' '00000000-0000-0000-0000-000000000000' as read_url %}
+<div class="nt-entry" hx-history="false" data-notifications
+     data-list-url="{{ list_url }}"
+     data-read-url="{{ read_url }}"
+     data-logout-url="{% url 'accounts:logout' %}" data-csrf="{{ csrf_token }}">
+    <button class="nt-trigger" type="button" aria-controls="nt-center" title="Уведомления"
+            {% if request.resolver_match.view_name != 'notifications:center' %}aria-haspopup="dialog"{% endif %}>
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 10a7 7 0 0 1 14 0c0 4 2 5 2 7H3c0-2 2-3 2-7ZM10 20a2.5 2.5 0 0 0 4 0"/>
+        </svg>
+        <span class="nt-label">Уведомления</span>
+        <span class="nt-count" aria-live="polite" aria-atomic="true">
+            <span class="nt-sr">Непрочитанных </span><span data-count>…</span><span class="nt-sr" data-note></span>
+        </span>
+    </button>
+    <div class="nt-missing" role="status" hidden>
+        Объект недоступен
+        <button type="button">К уведомлениям</button>
+    </div>
+    {% if request.resolver_match.view_name != 'notifications:center' %}
+        <dialog id="nt-center" class="nt-center" aria-labelledby="nt-title">
+            {% include "notifications/content.html" %}
+        </dialog>
+    {% endif %}
+</div>

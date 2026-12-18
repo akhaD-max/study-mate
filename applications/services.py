@@ -2,6 +2,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import IntegrityError, transaction
 from django.shortcuts import get_object_or_404
 
+from notifications.services import notify_application
 from projects.models import Project, ProjectMember, ProjectRole
 
 from .models import Application
@@ -42,7 +43,7 @@ def submit_application(*, user, project_id, role_id, comment=""):
             raise ValidationError("Роль закрыта или свободных мест больше нет.")
         try:
             with transaction.atomic():
-                return Application.objects.create(
+                application = Application.objects.create(
                     user=user, project=project, role=role, comment=comment,
                 )
         except IntegrityError as error:
@@ -51,6 +52,8 @@ def submit_application(*, user, project_id, role_id, comment=""):
             ):
                 raise ValidationError("Заявка на этот проект уже отправлена.") from error
             raise
+        notify_application(application, previous_status=None)
+        return application
 
 
 def list_my_applications(user):
@@ -132,8 +135,9 @@ def review_application(*, user, application_id, accept):
             ProjectRole.objects.select_for_update(), pk=candidate.role_id, project=project,
         )
         application = get_object_or_404(
-            Application.objects.select_for_update(), pk=application_id,
+            Application.objects.select_for_update(), pk=application_id, project=project, role=role,
         )
+        application.project = project
         target = Application.Status.ACCEPTED if accept else Application.Status.REJECTED
         if application.status == target:
             return application
@@ -150,8 +154,10 @@ def review_application(*, user, application_id, accept):
             ProjectMember.objects.create(
                 project=project, role=role, user_id=application.user_id,
             )
+        previous_status = application.status
         application.status = target
         application.save(update_fields=["status", "updated_at"])
+        notify_application(application, previous_status=previous_status)
         return application
 
 
